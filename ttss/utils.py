@@ -283,41 +283,48 @@ def load_audio_waveform(
 
     waveform_np: np.ndarray | None = None
     orig_sr: int = 24000
+    e_sf: Exception | None = None
+    e_av: Exception | None = None
 
+    # Primary loader for WAV/FLAC/OGG: soundfile (preserves exact stereo channels without PyAV packed-interleave bug)
     try:
-        # Primary loader: PyAV (supports compressed formats like .m4a and AAC cleanly in memory)
-        import av
-        container = av.open(file_path)
-        frames = []
-        stream = container.streams.audio[0]
-        orig_sr = stream.rate
-        for frame in container.decode(stream):
-            frames.append(frame.to_ndarray())
-        if frames:
-            waveform_np = np.concatenate(frames, axis=-1)
-            if waveform_np.ndim == 1:
-                waveform_np = waveform_np[np.newaxis, :]
-            # PyAV returns float32, int16, or int32; normalize integer formats
-            if waveform_np.dtype == np.int16:
-                waveform_np = waveform_np.astype(np.float32) / 32768.0
-            elif waveform_np.dtype == np.int32:
-                waveform_np = waveform_np.astype(np.float32) / 2147483648.0
-            elif waveform_np.dtype != np.float32:
-                waveform_np = waveform_np.astype(np.float32)
-    except Exception as e_av:
-        # Fallback to soundfile for uncompressed WAV/FLAC
+        import soundfile as sf
+
+        data, orig_sr = sf.read(file_path, dtype="float32", always_2d=True)
+        waveform_np = data.T  # [channels, samples]
+    except Exception as exc_sf:
+        e_sf = exc_sf
+
+    # Fallback loader for compressed formats (.m4a, .aac, .mp3): PyAV with proper packed stereo de-interleaving
+    if waveform_np is None:
         try:
-            import soundfile as sf
-            data, orig_sr = sf.read(file_path, dtype="float32")
-            if data.ndim == 1:
-                waveform_np = data[np.newaxis, :]
-            else:
-                waveform_np = data.T
-        except Exception as e_sf:
-            raise RuntimeError(f"Failed to load audio {file_path}. PyAV error: {e_av}; Soundfile error: {e_sf}")
+            import av
+
+            container = av.open(file_path)
+            frames = []
+            stream = container.streams.audio[0]
+            orig_sr = stream.rate
+            num_ch = int(getattr(stream, "channels", 1) or 1)
+            for frame in container.decode(stream):
+                arr = frame.to_ndarray()
+                if arr.dtype == np.int16:
+                    arr = arr.astype(np.float32) / 32768.0
+                elif arr.dtype == np.int32:
+                    arr = arr.astype(np.float32) / 2147483648.0
+                elif arr.dtype != np.float32:
+                    arr = arr.astype(np.float32)
+                if frame.format.is_packed and num_ch > 1:
+                    arr = arr.reshape(-1, num_ch).T  # [channels, samples]
+                elif arr.ndim == 1:
+                    arr = arr[np.newaxis, :]
+                frames.append(arr)
+            if frames:
+                waveform_np = np.concatenate(frames, axis=-1)
+        except Exception as exc_av:
+            e_av = exc_av
 
     if waveform_np is None:
-        raise ValueError(f"No audio frames could be decoded from {file_path}")
+        raise RuntimeError(f"Failed to load audio {file_path}. Soundfile error: {e_sf}; PyAV error: {e_av}")
 
     # Handle mono channel conversion
     if mono and waveform_np.shape[0] > 1:

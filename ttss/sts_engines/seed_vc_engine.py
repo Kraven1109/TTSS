@@ -70,9 +70,14 @@ class SeedVCEngine(STSEngine):
         if converted_tensor.ndim == 1:
             converted_tensor = converted_tensor.unsqueeze(0)
 
+        import numpy as np
         import soundfile as sf
 
-        out_arr = converted_tensor.cpu().numpy()
+        out_arr = converted_tensor.cpu().float().numpy()
+        peak = float(np.max(np.abs(out_arr))) if out_arr.size else 0.0
+        if peak > 0.98:
+            # Prevent PCM hard-clipping from BigVGAN overshoot (-0.5 dBFS headroom)
+            out_arr = out_arr * (0.944 / peak)
         if out_arr.ndim > 1:
             out_arr = out_arr.T
         sf.write(output_file, out_arr, out_sr)
