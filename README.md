@@ -9,16 +9,16 @@ A streamlined, ComfyUI-venv-safe Text-to-Speech, Zero-Shot Voice Cloning, and Sp
 ### 🗣️ Text-to-Speech (4 Engines)
 | Engine | Role | Highlights | Local Models |
 |---|---|---|---|
-| **`vieneu`** | **#1 Local Vietnamese (Offline)** | **VieNeu-TTS v3 Turbo (48 kHz GPU/CPU-ONNX)** & **v3 Nano (24 kHz CPU)**, 25 dynamic Bắc/Trung/Nam presets, 3–5s zero-shot voice cloning, `[cười]`/`[thở dài]`/`[hắng giọng]` tags. | Auto-cached via HuggingFace / `models/TTS/vieneu/` |
-| **`edge-tts`** | **Cloud Multilingual (Zero GPU)** | `edge-tts >= 7.4.2`, 315+ neural voices with dynamic language filtering (`Vietnamese (vi-VN)`, `English`, etc.), built-in retry, ideal clean source for `Seed-VC`. | Stateless (cloud) |
+| **`vieneu`** | **#1 Local Vietnamese TTS & Voice Clone (Offline 48 kHz)** | **VieNeu-TTS v3 Turbo (48 kHz GPU/CPU-ONNX)** & **v3 Nano (24 kHz CPU)**, 25 dynamic Bắc/Trung/Nam presets (incl. **8 Southern VN voices**: `Adam`, `Thái Sơn`, `Minh Triết`, `Đức Trí`, `⭐ Thùy Dung`, `Thục Đoan`, `Mỹ Duyên`, `Kim Thanh`), 3–8s native zero-shot voice cloning, `[cười]`/`[thở dài]`/`[hắng giọng]` tags. | Auto-cached via HuggingFace / `models/TTS/vieneu/` |
+| **`edge-tts`** | **Cloud Multilingual (Zero GPU)** | `edge-tts >= 7.4.2`, 315+ neural voices with dynamic language filtering (`Vietnamese (vi-VN)`, `English`, etc.), built-in retry, ideal clean source for STS. | Stateless (cloud) |
 | **`kokoro`** | **Ultra-Fast English (Offline CPU)** | 82M ONNX neural model (Apache-2.0), ~0.2–1.5s synthesis on CPU, 28 voices across 9 language codes. | `models/TTS/kokoro/` |
 | **`cosyvoice`** | **Multilingual Zero-Shot / Instruct** | Vendored FunAudioLLM CosyVoice 2 & 3 (`Fun-CosyVoice3-0.5B`, `CosyVoice2-0.5B`) for EN/ZH/JA/KO/YUE cloning & style control. | `models/TTS/CosyVoice/` *(auto-discovered)* |
 
 ### 🧬 Speech-to-Speech / Timbre Conversion (2 Engines)
-| Engine | Role | Highlights | Local Models |
+| Engine | Best For | Highlights | Local Models |
 |---|---|---|---|
-| **`seed_vc`** | **#1 Zero-Shot Timbre Transfer** | Vendored Seed-VC DiT (`whisper_small_wavenet`, `xlsr_tiny`, `whisper_base_f0_44k`), preserves exact Vietnamese tone & pacing from source speech. | `models/TTS/Seed-VC/` |
-| **`cosyvoice_vc`** | **Cross-Lingual Voice Conversion** | Vendored CosyVoice VC using local `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B` checkpoints. | `models/TTS/CosyVoice/` |
+| **`cosyvoice_vc`** | **#1 Zero-Shot STS for Vietnamese & Tonal Languages** | Vendored `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B` VC (24 kHz). Verified in A/B listening tests to preserve all 6 Vietnamese tones & Southern accents cleanly with zero foreign accent. Always pair with a **same-gender** source voice. | `models/TTS/CosyVoice/` |
+| **`seed_vc`** | **Top 1–2 Zero-Shot STS for English (Timbre + Style/Accent)** | Vendored **Seed-VC v2** (`seed_vc_v2 (SoTA Timbre)`, `seed_vc_v2_style`, plus classic `seed_vc_v1_whisper`) with `-0.5 dBFS` anti-clipping headroom. Top-tier for English zero-shot timbre/accent conversion; **not recommended for Vietnamese tonal speech** (use `cosyvoice_vc` for VN STS or `vieneu` for VN cloning). | `models/TTS/Seed-VC/v2/` |
 
 ---
 

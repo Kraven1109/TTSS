@@ -27,10 +27,13 @@ Dedicated zero-shot voice cloning from a short reference clip (3–10s).
 - **Outputs:** `audio` (`AUDIO`), `audio_path` (`AUDIOPATH`).
 
 ## 3. `TTSSSpeechConversion` (`🧬 TTSS Speech Conversion (STS)`)
-Transfers the speaker timbre from `reference_audio` onto `source_audio` while preserving exact phrasing and tones.
+Transfers the speaker timbre from `reference_audio` onto `source_audio` while preserving source pacing and performance.
 
+- **Engine Selection Guide (Ear-Verified):**
+  - **`cosyvoice_vc`** (`Fun-CosyVoice3-0.5B`) — **Recommended for Vietnamese** (Bắc/Trung/Nam) and tonal languages; preserves tones with zero foreign accent.
+  - **`seed_vc`** (`seed_vc_v2 (SoTA Timbre)` / `seed_vc_v2_style`) — **Recommended for English** zero-shot timbre & style/accent conversion (Top 1–2 open-source English STS).
 - **Required inputs:** `sts_engine` (`seed_vc`, `cosyvoice_vc`), `source_audio` (`AUDIO`), `reference_audio` (`AUDIO`).
-- **Optional inputs:** `preset` (Seed-VC presets or local CosyVoice models), `diffusion_steps` (`INT`, shown only for `seed_vc`), `speed` (`FLOAT`).
+- **Optional inputs:** `preset` (Seed-VC v2/v1 presets or local CosyVoice models), `diffusion_steps` (`INT`, shown only for `seed_vc`), `speed` (`FLOAT`).
 - **Outputs:** `converted_audio` (`AUDIO`), `converted_audio_path` (`AUDIOPATH`).
 
 ## 4. Audio I/O & Studio DSP Nodes
