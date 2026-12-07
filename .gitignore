@@ -119,3 +119,21 @@ _fetch_info/**/*.pth
 _fetch_info/**/*.ckpt
 _fetch_info/**/*.safetensors
 _fetch_info/**/__pycache__/
+
+# Scratch & diagnostic scripts (Rule A1)
+_scratch/
+
+# Additional audio format extensions
+*.flac
+*.m4a
+
+# Local-only sample audio directory
+voice_samples/
+voice_samples/*
+
+# Test suite artifacts & caches
+tests/__pycache__/
+tests/output/
+tests/sts_test_outputs/
+.ruff_cache/
+.kilo/

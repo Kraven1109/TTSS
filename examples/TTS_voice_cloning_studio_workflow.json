@@ -1,0 +1,944 @@
+{
+  "id": "tts-voice-cloning-master-v1-4",
+  "revision": 5,
+  "last_node_id": 998,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 990,
+      "type": "Fast Groups Bypasser (rgthree)",
+      "pos": [
+        -700.0,
+        -280.0
+      ],
+      "size": [
+        480,
+        150
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "OPT_CONNECTION",
+          "type": "*",
+          "links": []
+        }
+      ],
+      "title": "🎛️ PIPELINE CONTROL PANEL",
+      "properties": {
+        "matchColors": "",
+        "matchTitle": "STAGE 2|STAGE 3",
+        "showNav": true,
+        "showAllGraphs": true,
+        "sort": "position",
+        "customSortAlphabet": "",
+        "toggleRestriction": "default",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 7,
+      "type": "TTSSEnhanceAudio",
+      "pos": [
+        420,
+        20
+      ],
+      "size": [
+        400,
+        220
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        },
+        {
+          "localized_name": "target_dbfs",
+          "name": "target_dbfs",
+          "type": "FLOAT",
+          "widget": {
+            "name": "target_dbfs"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "denoise_strength",
+          "name": "denoise_strength",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise_strength"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "highpass_cutoff_hz",
+          "name": "highpass_cutoff_hz",
+          "type": "FLOAT",
+          "widget": {
+            "name": "highpass_cutoff_hz"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "lowpass_cutoff_hz",
+          "name": "lowpass_cutoff_hz",
+          "type": "FLOAT",
+          "widget": {
+            "name": "lowpass_cutoff_hz"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "enhanced_audio",
+          "name": "enhanced_audio",
+          "type": "AUDIO",
+          "links": [
+            4,
+            5
+          ]
+        },
+        {
+          "localized_name": "enhanced_audio_path",
+          "name": "enhanced_audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🎚️ Studio Normalization (-1.0 dBFS)",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSEnhanceAudio",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        -1,
+        0,
+        50,
+        16000
+      ],
+      "widgets_values_named": {
+        "target_dbfs": -1,
+        "denoise_strength": 0,
+        "highpass_cutoff_hz": 50,
+        "lowpass_cutoff_hz": 16000
+      },
+      "color": "#1f3b25",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 991,
+      "type": "TTSSPreviewAudio",
+      "pos": [
+        80,
+        -200
+      ],
+      "size": [
+        210,
+        108
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        },
+        {
+          "localized_name": "audio_path",
+          "name": "audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🎧 Preview Audio",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSPreviewAudio",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "TTSSPreviewAudio",
+      "pos": [
+        880,
+        20
+      ],
+      "size": [
+        210,
+        108
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        },
+        {
+          "localized_name": "audio_path",
+          "name": "audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🎧 Preview Audio",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSPreviewAudio",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "TTSSSpeechConversion",
+      "pos": [
+        -120,
+        300
+      ],
+      "size": [
+        460,
+        240
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source_audio",
+          "name": "source_audio",
+          "type": "AUDIO",
+          "link": 8
+        },
+        {
+          "localized_name": "reference_audio",
+          "name": "reference_audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "localized_name": "sts_engine",
+          "name": "sts_engine",
+          "type": "COMBO",
+          "widget": {
+            "name": "sts_engine"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "preset",
+          "name": "preset",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "preset"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "diffusion_steps",
+          "name": "diffusion_steps",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "diffusion_steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "speed",
+          "name": "speed",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "speed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "converted_audio",
+          "name": "converted_audio",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "converted_audio_path",
+          "name": "converted_audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🧬 Seed-VC Voice Conversion (Timbre Transfer)",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSSpeechConversion",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "seed_vc",
+        "xlsr_tiny",
+        50,
+        1
+      ],
+      "widgets_values_named": {
+        "sts_engine": "seed_vc",
+        "preset": "xlsr_tiny",
+        "diffusion_steps": 50,
+        "speed": 1
+      },
+      "color": "#1f3b25",
+      "bgcolor": "#2d4a34"
+    },
+    {
+      "id": 1,
+      "type": "TTSSLoadAudio",
+      "pos": [
+        -120,
+        20
+      ],
+      "size": [
+        460,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "enhance_speech",
+          "name": "enhance_speech",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "enhance_speech"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "start_time_s",
+          "name": "start_time_s",
+          "type": "FLOAT",
+          "widget": {
+            "name": "start_time_s"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "end_time_s",
+          "name": "end_time_s",
+          "type": "FLOAT",
+          "widget": {
+            "name": "end_time_s"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_path",
+          "name": "custom_path",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "custom_path"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            2,
+            6
+          ]
+        },
+        {
+          "localized_name": "audio_path",
+          "name": "audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🎙️ Reference Voice Sample Loader",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSLoadAudio",
+        "ue_properties": {
+          "widget_ue_connectable": {
+            "custom_path": true
+          },
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        0,
+        0,
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "(none)",
+        "enhance_speech": true,
+        "start_time_s": 0,
+        "end_time_s": 0,
+        "custom_path": ""
+      },
+      "color": "#3f2b4d",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 16,
+      "type": "TTSSSaveAudio",
+      "pos": [
+        880,
+        200
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 5
+        },
+        {
+          "localized_name": "filename",
+          "name": "filename",
+          "type": "STRING",
+          "widget": {
+            "name": "filename"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "add_timestamp",
+          "name": "add_timestamp",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "add_timestamp"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "saved_path",
+          "name": "saved_path",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "💾 Save Audio WAV",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSSaveAudio",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "ttss_voice_clone_output",
+        "wav",
+        true
+      ],
+      "widgets_values_named": {
+        "filename": "ttss_voice_clone_output",
+        "format": "wav",
+        "add_timestamp": true
+      },
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 2,
+      "type": "TTSSTextToSpeech",
+      "pos": [
+        -700,
+        20
+      ],
+      "size": [
+        520,
+        508
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text_input",
+          "name": "text_input",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "srt_input",
+          "name": "srt_input",
+          "shape": 7,
+          "type": "SRTPATH",
+          "link": null
+        },
+        {
+          "localized_name": "context_audio",
+          "name": "context_audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 7
+        },
+        {
+          "localized_name": "engine",
+          "name": "engine",
+          "type": "COMBO",
+          "widget": {
+            "name": "engine"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMBO",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "voice",
+          "name": "voice",
+          "type": "COMBO",
+          "widget": {
+            "name": "voice"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "speed",
+          "name": "speed",
+          "type": "FLOAT",
+          "widget": {
+            "name": "speed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "audio_path",
+          "name": "audio_path",
+          "type": "AUDIOPATH",
+          "links": []
+        }
+      ],
+      "title": "🗣️ Dynamic TTS (Edge-TTS / VieNeu / Kokoro / CosyVoice)",
+      "properties": {
+        "aux_id": "Kraven1109/TTSS",
+        "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
+        "Node name for S&R": "TTSSTextToSpeech",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seos order, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n",
+        "edge-tts",
+        "default",
+        "Vietnamese (vi-VN)",
+        "vi-VN-NamMinhNeural",
+        1.0
+      ],
+      "widgets_values_named": {
+        "text": "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seos order, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n",
+        "engine": "edge-tts",
+        "model": "default",
+        "language": "Vietnamese (vi-VN)",
+        "voice": "vi-VN-NamMinhNeural",
+        "speed": 1.0
+      },
+      "color": "#203a43",
+      "bgcolor": "#2c3e50"
+    },
+    {
+      "id": 995,
+      "type": "ComfyLLamaTextInput",
+      "pos": [
+        -420.0,
+        580.0
+      ],
+      "size": [
+        248.888916015625,
+        280.88885498046875
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "📝 Thắng v1",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-Llama",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLamaTextInput",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
+      "widgets_values": [
+        "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seos order, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n"
+      ],
+      "widgets_values_named": {
+        "text": "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seos order, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n"
+      }
+    },
+    {
+      "id": 994,
+      "type": "ComfyLLamaTextInput",
+      "pos": [
+        -700.0,
+        580.0
+      ],
+      "size": [
+        251.5555419921875,
+        285.3333740234375
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "title": "📝 Thắng v2",
+      "properties": {
+        "aux_id": "Kraven1109/ComfyUI-Llama",
+        "ver": "dfe89814c257adc59af7865fcd5499db798daaff",
+        "Node name for S&R": "ComfyLLamaTextInput",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
+      "widgets_values": [
+        "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seo só-đờ, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n"
+      ],
+      "widgets_values_named": {
+        "text": "Mỗi ngày, đội ngũ o đít chúng tôi bắt đầu công việc với một mục tiêu chung: đảm bảo mọi hoạt động bán hàng được thực hiện đúng chính sách, minh bạch và mang lại giá trị bền vững cho công ty, nhà phân phối và khách hàng.\nĐối với chúng tôi, ki rin quây không chỉ là những nguyên tắc được treo trên tường, mà là cách chúng tôi làm việc mỗi ngày.\nMỗi nhiệm vụ đều bắt đầu từ sự chuẩn bị kỹ lưỡng. Từ việc nhận kế hoạch, phân tích dữ liệu trên hệ thống dee em es, lập tuyến kiểm tra, lựa chọn điểm kiểm tra phù hợp cho đến chuẩn bị đầy đủ biểu mẫu và hồ sơ. Đó là cách chúng tôi nuôi dưỡng khát vọng, luôn hướng đến sự chính xác và không ngừng nâng cao chất lượng công việc.\nKhi đến thị trường, chúng tôi thực hiện đúng tinh thần ghem ba – Hiện trường, Hiện vật, Hiện trạng.\nChúng tôi trực tiếp đến Nhà phân phối, quan sát hiện trường, kiểm đếm từng sản phẩm trong kho, đối chiếu số liệu với hệ thống dee em es, xác minh từng chứng từ nhập – xuất – tồn và lắng nghe đầy đủ các giải trình từ Nhà phân phối, ad min và seo stim trước khi đưa ra bất kỳ kết luận nào.\nĐối với kiểm tra seo só-đờ, chúng tôi trực tiếp đến từng cửa hàng, gặp đúng người đặt hàng, ghi nhận thông tin bằng phỏng vấn, ghi âm, đối chiếu hóa đơn, xác nhận sản phẩm, số lượng và thời gian giao hàng. Mọi kết quả đều được xác minh từ thực tế, không dựa trên suy đoán hay cảm tính.\nTrong các buổi họp đầu ngày, o đít không chỉ kiểm tra việc tổ chức cuộc họp và cập nhật cây pi ai trên dee em es mà còn quan sát tinh thần làm việc của đội ngũ bán hàng, ghi nhận những điểm cần cải thiện và đồng hành cùng các cấp quản lý để nâng cao chất lượng thực thi.\nĐó chính là tinh thần ghem ba – luôn đến tận nơi, quan sát tận mắt, kiểm chứng bằng thực tế và đưa ra kết luận dựa trên sự thật.\nTrong quá trình làm việc, chúng tôi luôn hành động sớm và nhanh chóng học hỏi.\nMỗi phản hồi từ seo stim, mỗi tình huống phát sinh tại thị trường hay mỗi kết quả chưa đạt đều là cơ hội để hoàn thiện quy trình, cập nhật chính sách và nâng cao năng lực của chính mình.\nChúng tôi cũng không ngừng bứt phá giới hạn.\nBằng việc ứng dụng hệ thống o đít xít-tầm, dữ liệu dee em es, jee pi es, ghi âm, hình ảnh và các công cụ số hóa, đội ngũ o đít không chỉ kiểm tra chính xác hơn mà còn rút ngắn thời gian xử lý, nâng cao tính minh bạch và hiệu quả trong toàn bộ quy trình.\nTuy nhiên, o đít không thể thành công nếu làm việc một mình.\nChúng tôi luôn phối hợp chặt chẽ với seo đì ve lớp mânt, seo stim, Nhà phân phối, ad min, ây es em, ti đi em và các phòng ban liên quan để cùng hướng đến một mục tiêu chung.\nĐó là tinh thần Một tinh thần – Một đội ngũ, nơi sự hợp tác tạo nên sức mạnh và giúp mọi vấn đề được giải quyết trên cơ sở tôn trọng, khách quan và xây dựng.\nTrên hết, mỗi kết quả o đít đều thể hiện Cam kết thành công.\nChúng tôi cam kết làm việc trung thực, khách quan, tuân thủ chính sách, bảo vệ tính minh bạch của dữ liệu và không ngừng tạo ra những giá trị giúp hoạt động bán hàng ngày càng hiệu quả hơn.\nki rin quây không chỉ dẫn đường cho cách chúng tôi kiểm tra.\nki rin quây định hướng cách chúng tôi suy nghĩ, cách chúng tôi hành động và cách chúng tôi cùng nhau phát triển.\nBởi với đội ngũ o đít ai ef es, mỗi lần đến thị trường không chỉ là một lần kiểm tra, mà còn là cơ hội để lắng nghe, đồng hành, cải tiến và lan tỏa những giá trị của ki rin quây trong từng công việc hằng ngày.\n"
+      }
+    },
+    {
+      "type": "MarkdownNote",
+      "pos": [
+        -700,
+        -700
+      ],
+      "size": [
+        1420.0,
+        280.0
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Usage Guide — Edge-TTS + Seed-VC Voice Cloning Pipeline",
+      "properties": {},
+      "widgets_values": [
+        "# Dynamic TTS + Seed-VC Voice Cloning & Studio Mastering Pipeline\n\n4-stage audio workflow combining **Dynamic Multi-Engine TTS** with **Seed-VC (`xlsr_tiny` / `whisper_small_wavenet`)** timbre transfer and `-1.0 dBFS` studio mastering.\n\n## Stages & Controls (`#990 PIPELINE CONTROL PANEL`)\n1. **Stage 1 — Dynamic TTS (`#2`)**: Choose an engine (`edge-tts`, `vieneu`, `kokoro`, `cosyvoice`) — the **`model`**, **`language`**, and **`voice`** dropdowns update automatically!\n   - **Vietnamese (Cloud, clean pacing for Seed-VC):** `edge-tts` + `Vietnamese (vi-VN)` + `vi-VN-NamMinhNeural`\n   - **Vietnamese (100% Offline 48kHz):** `vieneu` + `VieNeu-v3-Turbo (48kHz — Auto GPU/CPU)` + 25 built-in Northern/Central/Southern presets\n   - **English (Ultra-Fast Offline CPU):** `kokoro` + `af_heart`\n   - **Multilingual (EN/ZH/JA/KO):** `cosyvoice` + `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B`\n2. **Stage 2 — Voice Conversion (`#1` -> `#5`)**: Load a clean 10-30s reference clip in **`#1 Reference Voice Sample Loader`**. `Seed-VC` transfers that speaker timbre onto Stage 1 speech while preserving exact Vietnamese tones and rhythm.\n3. **Stage 3 — Studio Normalization (`#7`)**: Normalizes peaks to **`-1.0 dBFS`** with gentle bandpass filtering (`50 Hz - 16 kHz`).\n4. **Stage 4 — Export & Preview (`#11` / `#16`)**: Audition inline and export WAV to `output/`.\n\n> **Quick Tip:** Use **`#990 PIPELINE CONTROL PANEL`** to bypass Stage 2 (pure TTS output) or Stage 3 (raw Seed-VC output). For direct 1-stage offline Vietnamese zero-shot cloning without Edge-TTS, open **`VieNeu_Vietnamese_Voice_Clone_Local.json`**."
+      ],
+      "color": "#222",
+      "bgcolor": "#333",
+      "id": 998
+    }
+  ],
+  "links": [
+    [
+      2,
+      1,
+      0,
+      5,
+      1,
+      "AUDIO"
+    ],
+    [
+      3,
+      5,
+      0,
+      7,
+      0,
+      "AUDIO"
+    ],
+    [
+      4,
+      7,
+      0,
+      11,
+      0,
+      "AUDIO"
+    ],
+    [
+      5,
+      7,
+      0,
+      16,
+      0,
+      "AUDIO"
+    ],
+    [
+      6,
+      1,
+      0,
+      991,
+      0,
+      "AUDIO"
+    ],
+    [
+      7,
+      994,
+      0,
+      2,
+      3,
+      "STRING"
+    ],
+    [
+      8,
+      2,
+      0,
+      5,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 0,
+      "title": "🎛️ PIPELINE CONTROL PANEL",
+      "bounding": [
+        -720,
+        -360,
+        520,
+        260
+      ],
+      "color": "#1f3b25",
+      "flags": {}
+    },
+    {
+      "id": 1,
+      "title": "🗣️ STAGE 1: DYNAMIC TTS SYNTHESIS",
+      "bounding": [
+        -720,
+        -60,
+        580,
+        960
+      ],
+      "color": "#203a43",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "🎙️ STAGE 2: VOICE CLONING (SEED-VC)",
+      "bounding": [
+        -140,
+        -60,
+        500,
+        620
+      ],
+      "color": "#3f2b4d",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "🎚️ STAGE 3: STUDIO NORMALIZATION",
+      "bounding": [
+        400,
+        -60,
+        440,
+        320
+      ],
+      "color": "#1f3b25",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "💾 STAGE 4: AUDIO EXPORT & PREVIEW",
+      "bounding": [
+        860,
+        -60,
+        400,
+        420
+      ],
+      "color": "#2c3e50",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        780.5766583067038,
+        207.85407511393214
+      ]
+    },
+    "ue_links": [],
+    "links_added_by_ue": []
+  },
+  "version": 0.4
+}

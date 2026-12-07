@@ -1,287 +1,92 @@
-# 🔊 TTSS - Text-to-Speech for ComfyUI
+# 🔊 ComfyUI-TTSS: Dynamic Multi-Engine TTS, Zero-Shot Voice Cloning & Studio STS Suite
 
-Multi-engine Text-to-Speech nodes for ComfyUI with voice cloning support.
+A streamlined, ComfyUI-venv-safe Text-to-Speech, Zero-Shot Voice Cloning, and Speech-to-Speech (STS) audio mastering suite for **ComfyUI** — with live `/ttss/catalog` discovery and adaptive frontend dropdowns.
 
-## Features
+---
 
-- **🎤 Multiple TTS Engines**:
-  - `pyttsx3` - Offline, uses system voices (Windows SAPI, macOS, Linux espeak)
-  - `edge-tts` - Microsoft Edge TTS (online, high quality, free, 550+ voices)
-  - `kokoro` - Lightweight neural TTS (82M params, fast, multi-language, Apache 2.0)
-  - `orpheus` - SOTA LLM-based TTS with emotion tags (3B params, GPU)
+## ✨ Active Engine Roster (Verified Python 3.13 / PyTorch 2.x / Transformers 5.x Safe)
 
--- **🎙️ Voice Cloning**: (Deprecated) XTTS-v2 (Auralis) voice cloning support removed
-- **🌍 Multi-language**: 100+ languages supported
-- **😊 Emotion Tags**: Add `<laugh>`, `<sigh>`, `<gasp>` with Orpheus
-- **📝 SRT Support**: Read subtitles directly for TTS
-- **🔗 Audio Combining**: Merge multiple audio files with crossfade
+### 🗣️ Text-to-Speech (4 Engines)
+| Engine | Role | Highlights | Local Models |
+|---|---|---|---|
+| **`vieneu`** | **#1 Local Vietnamese (Offline)** | **VieNeu-TTS v3 Turbo (48 kHz GPU/CPU-ONNX)** & **v3 Nano (24 kHz CPU)**, 25 dynamic Bắc/Trung/Nam presets, 3–5s zero-shot voice cloning, `[cười]`/`[thở dài]`/`[hắng giọng]` tags. | Auto-cached via HuggingFace / `models/TTS/vieneu/` |
+| **`edge-tts`** | **Cloud Multilingual (Zero GPU)** | `edge-tts >= 7.4.2`, 315+ neural voices with dynamic language filtering (`Vietnamese (vi-VN)`, `English`, etc.), built-in retry, ideal clean source for `Seed-VC`. | Stateless (cloud) |
+| **`kokoro`** | **Ultra-Fast English (Offline CPU)** | 82M ONNX neural model (Apache-2.0), ~0.2–1.5s synthesis on CPU, 28 voices across 9 language codes. | `models/TTS/kokoro/` |
+| **`cosyvoice`** | **Multilingual Zero-Shot / Instruct** | Vendored FunAudioLLM CosyVoice 2 & 3 (`Fun-CosyVoice3-0.5B`, `CosyVoice2-0.5B`) for EN/ZH/JA/KO/YUE cloning & style control. | `models/TTS/CosyVoice/` *(auto-discovered)* |
 
-## Installation
+### 🧬 Speech-to-Speech / Timbre Conversion (2 Engines)
+| Engine | Role | Highlights | Local Models |
+|---|---|---|---|
+| **`seed_vc`** | **#1 Zero-Shot Timbre Transfer** | Vendored Seed-VC DiT (`whisper_small_wavenet`, `xlsr_tiny`, `whisper_base_f0_44k`), preserves exact Vietnamese tone & pacing from source speech. | `models/TTS/Seed-VC/` |
+| **`cosyvoice_vc`** | **Cross-Lingual Voice Conversion** | Vendored CosyVoice VC using local `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B` checkpoints. | `models/TTS/CosyVoice/` |
 
-### Via ComfyUI Manager (Recommended)
-1. Open ComfyUI Manager
-2. Search for "TTSS" or paste: `https://github.com/Kraven1109/TTSS.git`
-3. Click Install and restart ComfyUI
+---
 
-### Manual Installation
+## 🎛️ Dynamic Catalog & Adaptive UI (`/ttss/catalog`)
+
+- Switching **`engine`** (or **`sts_engine`**) dynamically updates:
+  - Available **`model` / `preset`** options (including locally discovered checkpoints on disk).
+  - Available **`language`** filters (e.g. selecting `Vietnamese (vi-VN)` on `edge-tts` instantly filters 315+ voices down to Vietnamese voices).
+  - Available **`voice`** presets (e.g. 25 live VieNeu v3 Turbo voices loaded directly from SDK metadata + `zero_shot`).
+  - Widget visibility (irrelevant options like `diffusion_steps`, `prompt_text`, `instruct_text`, or `model` hide automatically via ComfyUI v1.x `widget.hidden`).
+  - Live **Engine Status Badge** (`🟢 Ready`, `🟡 Auto-Download`, `🔴 Missing Dependencies`) with diagnostic tooltip.
+
+---
+
+## 🧩 Node Catalog (9 Unified Nodes)
+
+| Category | Node Class | Display Name | Purpose |
+|---|---|---|---|
+| 🗣️ **TTS** | `TTSSTextToSpeech` | `🗣️ TTSS Text-to-Speech` | Unified 6-widget dynamic TTS (`edge-tts`, `vieneu`, `kokoro`, `cosyvoice`). |
+| 🎙️ **Cloning** | `TTSSVoiceClone` | `🎙️ TTSS Voice Clone` | Dedicated Zero-Shot Voice Cloning (`vieneu`, `cosyvoice`). |
+| 🧬 **STS** | `TTSSSpeechConversion` | `🧬 TTSS Speech Conversion (STS)` | Speech-to-Speech Timbre Transfer (`seed_vc`, `cosyvoice_vc`). |
+| 📥 **I/O** | `TTSSLoadAudio` | `📥 TTSS Load Audio` | Load audio (`input/` or `custom_path`) with trimming and speech enhancement. |
+| 📄 **I/O** | `TTSSLoadSRT` | `📄 TTSS Load SRT Subtitle` | Parse `.srt` subtitles for synthesis. |
+| 🎚️ **DSP** | `TTSSEnhanceAudio` | `🎚️ TTSS Enhance Audio (-1.0 dBFS Normalizer)` | Peak normalization (`-1.0 dBFS`), bandpass filter (`50 Hz – 16 kHz`), optional spectral denoise. |
+| 🔀 **DSP** | `TTSSCombineAudio` | `🔀 TTSS Combine Audio` | Concatenate up to 4 audio streams with configurable silence gap. |
+| 🎧 **Utility** | `TTSSPreviewAudio` | `🎧 TTSS Preview Audio` | Inline HTML5 audio player widget on canvas. |
+| 💾 **Utility** | `TTSSSaveAudio` | `💾 TTSS Save Audio` | Export WAV/MP3/FLAC/OGG to `output/`. |
+
+---
+
+## 📁 Unified Model Directory Layout
+
+```text
+ComfyUI/models/
+├── TTS/
+│   ├── CosyVoice/              # Fun-CosyVoice3-0.5B, CosyVoice2-0.5B
+│   ├── kokoro/                 # kokoro-v1.0.onnx, voices-v1.0.bin
+│   ├── Seed-VC/                # Seed-VC DiT & BigVGAN checkpoints
+│   ├── vieneu/                 # VieNeu local cache / optional LoRA adapters
+│   └── edge_voices_cache.json  # Cached Microsoft Edge neural voice list
+└── cosyVoice -> TTS/CosyVoice  # Unified symlink (zero duplication with FL-CosyVoice3)
+```
+
+---
+
+## 🚫 Deprecated Engines (Removed for Venv Stability & Quality)
+
+| Removed Engine | Reason |
+|---|---|
+| `qwen3-tts` (`TTSSQwen3VoiceDesign`) | `qwen-tts==0.1.1` forces `transformers 5.x → 4.57.3` & `huggingface-hub 1.x → 0.36.2` downgrades, loops garbage EOS under `transformers 5.x`, and produced Chinese-accented Vietnamese. |
+| `chatterbox_tts` / `chatterbox_sts` | `chatterbox-tts` forces downgrades of 10 core ComfyUI packages (`torch`, `torchaudio`, `transformers`, `diffusers`, `triton`, etc.) and failed Vietnamese tone benchmarks. |
+| `fish_speech_s2` | `fish-speech` forces downgrades of 13 core ComfyUI packages (`numpy`, `pydantic`, `protobuf`, `datasets`, `pandas`, etc.). |
+| `csm` (Sesame CSM-1B) | Obsolete 7.8 GB English-only model superseded by `kokoro` and `cosyvoice`. |
+| `orpheus` (3B) | Legacy Windows `llama.cpp` GGUF path coupling, no Vietnamese support. |
+| `indextts_2` | Unimplemented registry placeholder. |
+
+---
+
+## 🧪 Verification Commands
+
 ```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/Kraven1109/TTSS.git comfyUI-TTSS
-cd comfyUI-TTSS
-pip install -r requirements.txt
+# 1. Verify packages and dynamic catalog readiness (CPU-only)
+COMFYUI_MODELS_DIR=/DATA2/ComfyUI_portable/ComfyUI/models python tests/check_packages.py
+
+# 2. Run CPU-safe TTS tests (Edge-TTS + Kokoro + catalog checks)
+COMFYUI_MODELS_DIR=/DATA2/ComfyUI_portable/ComfyUI/models python tests/test_tts_engines.py
+
+# 3. Run GPU/ONNX voice cloning & STS tests (when GPU is idle)
+COMFYUI_MODELS_DIR=/DATA2/ComfyUI_portable/ComfyUI/models python tests/test_voice_cloning.py
+COMFYUI_MODELS_DIR=/DATA2/ComfyUI_portable/ComfyUI/models python tests/test_sts_engines.py
 ```
-
-## Nodes
-
-| Node | Icon | Description |
-|------|------|-------------|
-| `TTSSTextToSpeech` | 🔊 | Main TTS node - supports 5 engines with built-in voice selection |
-| `TTSSLoadReferenceAudio` | 🎙️ | Load reference audio for voice cloning (deprecated - XTTS-v2 removed) |
-| `TTSSLoadAudio` | 📂 | Load audio from input directory |
-| `TTSSLoadSRT` | 📄 | Load SRT subtitle file |
-| `TTSSPreviewAudio` | 🎧 | Preview audio in ComfyUI UI |
-| `TTSSCombineAudio` | 🔗 | Combine multiple audio files |
-| `TTSSSaveAudio` | 💾 | Save audio with custom filename/format |
-
-## TTS Engines
-
-### 1. pyttsx3 (Offline)
-- ✅ Works offline, no internet required
-- ✅ Uses system voices (Windows SAPI, macOS NSSpeechSynthesizer)
-- ⚠️ Limited voice quality compared to neural TTS
-
-### 2. edge-tts (Recommended for beginners)
-- ✅ High quality Microsoft neural voices
-- ✅ 550+ voices in 100+ languages
-- ✅ Free, no API key required
-- ⚠️ Requires internet connection
-
-**Popular voices:**
-- `en-US-AriaNeural` - Female, natural
-- `en-US-GuyNeural` - Male, natural
-- `vi-VN-HoaiMyNeural` - Vietnamese female
-- `ja-JP-NanamiNeural` - Japanese female
-
-### 3. kokoro (Lightweight Neural TTS) 🆕
-- ✅ **82M params** - Fast, runs on CPU
-- ✅ **Apache 2.0** - Commercial friendly
-- ✅ **Multi-language** - EN, ES, FR, JA, ZH, KO, HI, IT, PT
-- ✅ **28+ built-in voices** - No reference audio needed
-- ✅ **Python 3.10-3.13** - via ONNX Runtime
-- ⚠️ First run downloads ~300MB model
-
-**Installation:**
-```bash
-pip install kokoro-onnx soundfile
-```
-
-**Voices:** `af_heart`, `af_bella`, `am_adam`, `bf_emma`, `bm_george`, `af_sarah`...
-
-### 4. orpheus (SOTA LLM-based TTS) 🆕
-- ✅ **Human-like speech** - Superior to closed-source models
-- ✅ **Emotion tags** - `<laugh>`, `<sigh>`, `<gasp>`, `<chuckle>`, `<cough>`, `<sniffle>`, `<groan>`, `<yawn>`
-- ✅ **Zero-shot voice cloning**
-- ✅ **~200ms latency** - Real-time streaming
-- ✅ **Works on Windows/Linux/macOS** - via llama.cpp backend
-- ⚠️ **Python 3.10-3.12 required** for pre-built wheels
-- ⚠️ First run downloads ~3GB GGUF model
-
-**Installation (Python 3.10-3.12 only):**
-```bash
-pip install orpheus-cpp
-# CPU inference:
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-# GPU acceleration (CUDA 12.1-12.5):
-pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124
-```
-
-> ⚠️ **Python 3.13**: No pre-built wheels. Requires building llama-cpp-python from source with CUDA toolkit.
-
-**Voices:** `tara`, `leah`, `jess`, `leo`, `dan`, `mia`, `zac`, `zoe`
-
-**Emotion tags example:**
-```
-I can't believe it! <laugh> This is amazing <gasp>
-```
-
-### Orpheus emotive control: inline tags vs descriptors
-
-Orpheus supports two primary ways to control emotion and expressive behavior:
-
-- Inline emotive tags (e.g., `<laugh>`) — these are non-verbal or short expressive events inserted directly into text and are processed by the model at generation time.
-- Emotion descriptors & modifiers (e.g., `happy`, `sad`, `whisper`, `fast`) — these are free-form descriptors or tokens used in the prompt that bias the model's prosody/intonation across a broader span of text. Descriptor support varies by model.
-
-Supported inline emotive tags (English models):
-
-| Tag | When to use | Example |
-|-----|-------------|--------|
-| `<laugh>` | Laughter sound | "I can't believe you did that! `<laugh>` That is hilarious." |
-| `<chuckle>` | Short chuckle | "He thinks he can beat me? `<chuckle>` Good luck with that." |
-| `<sigh>` | Relief, tiredness, resignation | "`<sigh>` Finally, it's done." |
-| `<cough>` | Throat clear/interruption | "Ahem `<cough>` excuse me..." |
-| `<sniffle>` | Sad, tearful sniff | "It's just so hard `<sniffle>`" |
-| `<groan>` | Disgust/annoyance | "Not again `<groan>`..." |
-| `<yawn>` | Bored/ tired | "I'm so tired `<yawn>`" |
-| `<gasp>` | Sudden surprise | "What?! `<gasp>` Are you serious?" |
-
-Emotion Descriptors & Modifiers (used in prompts; not inline tags):
-
-| Type | Examples |
-|------|----------|
-| Core emotions | `happy`, `normal`, `sad`, `angry`, `excited`, `surprised` |
-| Intensity / style modifiers | `whisper`, `shout`, `deep`, `high`, `slow`, `fast` |
-| Complex/other states | `frustrated`, `panicky`, `curious`, `sleepy`, `crying` |
-
-> Important: Descriptor support varies per model (depends on training & fine-tuning). The inline tags above are supported in the base English Orpheus models per the official Orpheus docs; descriptors are more model-dependent. Always test changes in short segments per voice/model.
-
-### 5. xtts-v2 (Voice Cloning via Auralis) — Deprecated
-- This integration has been deprecated and removed from the TTSS plugin. Use Orpheus/CSM capabilities where applicable for voice shaping.
-
-## Directory Structure
-
-```
-ComfyUI/
-├── models/
-│   └── tts/                    # TTS model directory
-│       ├── reference_audio/    # (Deprecated) Voice cloning reference files (.wav, 6+ seconds)
-│       # Note: xtts/ models and voice cloning support removed (XTTS-v2 / Auralis)
-│       └── voices/             # Custom voice models
-├── input/                      # Audio/SRT files for loading
-└── output/                     # Generated audio output
-```
-
-## Usage Examples
-
-### Basic Text-to-Speech
-```
-[🔊 Text to Speech] → [🎧 Preview Audio]
-     ↳ text: "Hello world"
-     ↳ engine: edge-tts
-     ↳ edge_voice: en-US-AriaNeural
-```
-
-### Voice Cloning (XTTS-v2) — Deprecated
-```
-Stationary note: XTTS-v2 and Auralis-based voice cloning are no longer supported in this plugin. Keep your reference_audio files for external use or future features.
-```
-
-### With ComfyUI-LLama (Image to Speech)
-```
-[LoadImage] → [🦙 LLama Server] ── text ──→ [🔊 Text to Speech] → [🎧 Preview Audio]
-                                                ↳ text_input
-```
-
-### SRT Subtitle to Audio
-```
-[📄 Load SRT] ── srt_path ──→ [🔊 Text to Speech] → [💾 Save Audio]
-                                   ↳ srt_input
-```
-
-### Combine Multiple Audio
-```
-[🔊 TTS 1] ──→ audio1 ──┐
-[🔊 TTS 2] ──→ audio2 ──┼──→ [🔗 Combine Audio] → [🎧 Preview Audio]
-[🔊 TTS 3] ──→ audio3 ──┘
-```
-
-## Node I/O Reference
-
-### TTSSTextToSpeech 🔊
-**Inputs:**
-- `text` (STRING) - Text to synthesize
--- `engine` (dropdown) - pyttsx3 / edge-tts / kokoro / orpheus / csm
-- `speed` (FLOAT) - 0.5 to 2.0
-- `edge_voice` (dropdown) - 550+ Microsoft Edge voices
-- `pyttsx3_voice` (dropdown) - System voices
-- `kokoro_voice` (dropdown) - Kokoro built-in voices (28+)
-- `kokoro_lang` (dropdown) - Language code (a=EN, j=JA, z=ZH...)
--- `orpheus_voice` (dropdown) - Orpheus voices (tara, leo, mia...)
-- `text_input` (STRING, optional) - Piped text input
-- `srt_input` (SRT, optional) - SRT file path
--- `reference_audio` (AUDIOPATH, optional) - (Deprecated) Not used in the current plugin
- - `show_orpheus_help` (BOOL, optional) - Show Orpheus inline tags & descriptors info in logs and warnings.
-
-**Outputs:**
-- `audio_path` (AUDIOPATH)
-
-### TTSConversation 💬
-**Inputs:**
-- `conversation_text` (STRING) - Conversation text with lines prefixed by [0], [1], etc.
-- `speaker_0_voice`.. `speaker_3_voice` (STRING) - Speaker IDs for CSM
-- `context_audio` (AUDIOPATH, optional) - Optional context audio to preserve continuity
-- `max_speakers` (INT, optional) - Maximum speakers to process
-
-**Outputs:**
-- `conversation_audio` (AUDIOPATH)
-
-## Requirements
-
-### Minimal (pyttsx3 only)
-```
-pyttsx3>=2.90
-pydub>=0.25.1
-```
-
-### Recommended (with edge-tts)
-```
-pyttsx3>=2.90
-pydub>=0.25.1
-edge-tts>=6.1.0
-soundfile>=0.12.0
-```
-
-### With Kokoro (lightweight neural TTS)
-```
-kokoro>=0.9.4
-soundfile>=0.12.0
-# Also install espeak-ng system package
-```
-
-### With Orpheus (SOTA LLM TTS, requires GPU)
-```
-orpheus-speech
-vllm==0.7.3
-```
-
-### XTTS-v2 (Deprecated)
-This plugin no longer supports XTTS-v2 (Auralis) voice cloning. The following requirements are for historical reference only:
-```
-auralis>=0.2.8
-torch>=2.0.0
-```
-
-**Note:** pydub requires ffmpeg. Install via:
-- Windows: `conda install ffmpeg` or download from ffmpeg.org
-- Linux: `apt install ffmpeg`
-- macOS: `brew install ffmpeg`
-
-## Engine Comparison
-
-| Engine | Quality | Speed | GPU | Voice Clone | Multi-lang | Python |
-|--------|---------|-------|-----|-------------|------------|--------|
-| pyttsx3 | ⭐⭐ | 🚀🚀🚀 | ❌ | ❌ | Limited | All |
-| edge-tts | ⭐⭐⭐⭐ | 🚀🚀🚀 | ❌ | ❌ | 100+ | All |
-| kokoro | ⭐⭐⭐⭐ | 🚀🚀 | Optional | ❌ | 9 | 3.9+ |
-| orpheus | ⭐⭐⭐⭐⭐ | 🚀 | ✅ Required | ✅ | 7 | 3.9+ |
-| xtts-v2 | Deprecated | - | - | - | - | - |
-
-## Related Projects
-
-### CSM / unsloth/csm-1b (Conversational Speech Model)
-
-- Default CSM model used by TTSS: `unsloth/csm-1b` (Apache-2.0 - public).
-- CSM offers high-quality conversational TTS with multi-speaker context. It requires torch/torchaudio and a suitable GPU for best performance.
-
-- **[ComfyUI-LLama](https://github.com/Kraven1109/ComfyUI-Llama)** - LLM inference for image description → TTS pipeline
-
-## License
-
-MIT License
-
-## Acknowledgements
-
-- [Kokoro](https://github.com/hexgrad/kokoro) - Lightweight 82M neural TTS
-- [Orpheus TTS](https://github.com/canopyai/Orpheus-TTS) - SOTA LLM-based TTS
-- [Auralis](https://github.com/astramind-ai/Auralis) - XTTS-v2 wrapper (Deprecated / historical)
-- [edge-tts](https://github.com/rany2/edge-tts) - Microsoft Edge TTS wrapper
-- [pyttsx3](https://github.com/nateshmbhat/pyttsx3) - Offline TTS
