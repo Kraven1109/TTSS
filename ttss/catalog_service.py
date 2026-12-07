@@ -268,7 +268,7 @@ def build_engine_catalog(models_dir: str | None = None) -> dict[str, Any]:
         },
         "seed_vc": {
             "models": list(SEED_VC_PRESETS),
-            "default_model": "whisper_small_wavenet",
+            "default_model": SEED_VC_PRESETS[0],
             "languages": ["Auto"],
             "default_language": "Auto",
             "voices": [],

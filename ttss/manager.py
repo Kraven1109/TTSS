@@ -212,10 +212,10 @@ class ModelManager:
             self._cleanup_gpu()
 
     # =========================================================================
-    # Seed-VC (Zero-Shot Diffusion Voice Conversion)
+    # Seed-VC (v2 ASTRAL+CFM+AR SoTA & v1 Classic DiT)
     # =========================================================================
     def get_seed_vc(self, tts_models_path: str | None = None, device: str | None = None) -> Any:
-        key = f"seed_vc:{tts_models_path or 'default'}:{device or 'auto'}"
+        key = f"seed_vc_v1:{tts_models_path or 'default'}:{device or 'auto'}"
         with self._lock(key):
             if key not in self._cache:
                 from .vendor.seed_vc.seedvcnode import SeedVCWrapper
@@ -223,8 +223,48 @@ class ModelManager:
                 self._cache[key] = SeedVCWrapper(device=device, tts_models_dir=tts_models_path)
             return self._cache[key]
 
+    def get_seed_vc_v2(self, tts_models_path: str | None = None, device: str | None = None) -> Any:
+        key = f"seed_vc_v2:{tts_models_path or 'default'}:{device or 'auto'}"
+        with self._lock(key):
+            if key not in self._cache:
+                import sys
+
+                import torch
+                import yaml
+                from hydra.utils import instantiate
+                from omegaconf import DictConfig
+
+                seed_vc_vendor_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor", "seed_vc")
+                if seed_vc_vendor_dir not in sys.path:
+                    sys.path.insert(0, seed_vc_vendor_dir)
+
+                if not tts_models_path:
+                    from .utils import get_paths
+
+                    _, _, tts_models_path, *_ = get_paths()
+
+                seedvc_models_dir = os.path.join(tts_models_path, "Seed-VC")
+                cfg_path = os.path.join(seed_vc_vendor_dir, "configs", "v2", "vc_wrapper.yaml")
+                with open(cfg_path, encoding="utf-8") as f:
+                    cfg = DictConfig(yaml.safe_load(f))
+
+                dev = torch.device(device if device else ("cuda" if torch.cuda.is_available() else "cpu"))
+                dtype = torch.float16 if dev.type == "cuda" else torch.float32
+
+                vc_wrapper = instantiate(cfg)
+                vc_wrapper.load_checkpoints(
+                    cfm_checkpoint_path=os.path.join(seedvc_models_dir, "v2", "cfm_small.pth"),
+                    ar_checkpoint_path=os.path.join(seedvc_models_dir, "v2", "ar_base.pth"),
+                    local_seedvc_dir=seedvc_models_dir,
+                )
+                vc_wrapper.to(dev)
+                vc_wrapper.eval()
+                vc_wrapper.setup_ar_caches(max_batch_size=1, max_seq_len=4096, dtype=dtype, device=dev)
+                self._cache[key] = vc_wrapper
+            return self._cache[key]
+
     def unload_seed_vc(self) -> None:
-        keys = [k for k in list(self._cache.keys()) if k.startswith("seed_vc:")]
+        keys = [k for k in list(self._cache.keys()) if k.startswith("seed_vc")]
         for key in keys:
             with self._lock(key):
                 if key in self._cache:

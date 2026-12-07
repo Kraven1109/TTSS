@@ -1,10 +1,52 @@
-import spaces
+import os
 import torch
 import librosa
 import torchaudio
 import numpy as np
-from pydub import AudioSegment
-from hf_utils import load_custom_model_from_hf
+
+try:
+    import spaces
+except ImportError:
+    class _DummySpaces:
+        @staticmethod
+        def GPU(fn=None, **_kwargs):
+            if fn is None:
+                return lambda f: f
+            return fn
+
+    spaces = _DummySpaces()
+
+try:
+    from pydub import AudioSegment
+except ImportError:
+    AudioSegment = None
+
+
+def load_custom_model_from_hf(
+    repo_id: str,
+    model_filename: str,
+    config_filename: str | None = None,
+    local_seedvc_dir: str | None = None,
+):
+    """Resolve checkpoint locally from ComfyUI/models/TTS/Seed-VC first, then HuggingFace Hub."""
+    if local_seedvc_dir:
+        candidates = [
+            os.path.join(local_seedvc_dir, model_filename),
+            os.path.join(local_seedvc_dir, os.path.basename(model_filename)),
+            os.path.join(local_seedvc_dir, "v2", os.path.basename(model_filename)),
+        ]
+        for cand in candidates:
+            if os.path.isfile(cand):
+                return cand
+
+    from huggingface_hub import hf_hub_download
+
+    download_kwargs = {"repo_id": repo_id, "filename": model_filename}
+    if local_seedvc_dir and "ASTRAL" in repo_id:
+        v2_dir = os.path.join(local_seedvc_dir, "v2")
+        os.makedirs(v2_dir, exist_ok=True)
+        return hf_hub_download(**download_kwargs, local_dir=v2_dir)
+    return hf_hub_download(**download_kwargs)
 
 DEFAULT_REPO_ID = "Plachta/Seed-VC"
 DEFAULT_CFM_CHECKPOINT = "v2/cfm_small.pth"
@@ -203,16 +245,19 @@ class VoiceConversionWrapper(torch.nn.Module):
             self,
             cfm_checkpoint_path = None,
             ar_checkpoint_path = None,
+            local_seedvc_dir: str | None = None,
     ):
         if cfm_checkpoint_path is None:
             cfm_checkpoint_path = load_custom_model_from_hf(
                 repo_id=DEFAULT_REPO_ID,
                 model_filename=DEFAULT_CFM_CHECKPOINT,
+                local_seedvc_dir=local_seedvc_dir,
             )
         if ar_checkpoint_path is None:
             ar_checkpoint_path = load_custom_model_from_hf(
                 repo_id=DEFAULT_REPO_ID,
                 model_filename=DEFAULT_AR_CHECKPOINT,
+                local_seedvc_dir=local_seedvc_dir,
             )
         # cfm
         cfm_checkpoint = torch.load(cfm_checkpoint_path, map_location="cpu")
@@ -232,6 +277,7 @@ class VoiceConversionWrapper(torch.nn.Module):
         content_extractor_narrow_checkpoint_path = load_custom_model_from_hf(
             repo_id=DEFAULT_CE_REPO_ID,
             model_filename=DEFAULT_CE_NARROW_CHECKPOINT,
+            local_seedvc_dir=local_seedvc_dir,
         )
         content_extractor_narrow_checkpoint = torch.load(content_extractor_narrow_checkpoint_path, map_location="cpu")
         self.content_extractor_narrow.load_state_dict(
@@ -241,6 +287,7 @@ class VoiceConversionWrapper(torch.nn.Module):
         content_extractor_wide_checkpoint_path = load_custom_model_from_hf(
             repo_id=DEFAULT_CE_REPO_ID,
             model_filename=DEFAULT_CE_WIDE_CHECKPOINT,
+            local_seedvc_dir=local_seedvc_dir,
         )
         content_extractor_wide_checkpoint = torch.load(content_extractor_wide_checkpoint_path, map_location="cpu")
         self.content_extractor_wide.load_state_dict(
@@ -248,7 +295,12 @@ class VoiceConversionWrapper(torch.nn.Module):
         )
 
         # style encoder
-        style_encoder_checkpoint_path = load_custom_model_from_hf(DEFAULT_SE_REPO_ID, DEFAULT_SE_CHECKPOINT, config_filename=None)
+        style_encoder_checkpoint_path = load_custom_model_from_hf(
+            DEFAULT_SE_REPO_ID,
+            DEFAULT_SE_CHECKPOINT,
+            config_filename=None,
+            local_seedvc_dir=local_seedvc_dir,
+        )
         style_encoder_checkpoint = torch.load(style_encoder_checkpoint_path, map_location="cpu")
         self.style_encoder.load_state_dict(style_encoder_checkpoint, strict=False)
 

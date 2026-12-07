@@ -194,9 +194,9 @@ COSYVOICE_LANGUAGES: list[str] = [
 # Speech-to-Speech (STS) Voice Conversion Configurations
 # =============================================================================
 SEED_VC_PRESETS: list[str] = [
-    "whisper_small_wavenet",
-    "xlsr_tiny",
-    "whisper_base_f0_44k",
+    "seed_vc_v2 (SoTA Timbre)",
+    "seed_vc_v2_style (Timbre + Style/Accent)",
+    "seed_vc_v1_whisper (Classic 22kHz)",
 ]
 
 # =============================================================================

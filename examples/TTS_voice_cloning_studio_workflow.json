@@ -324,7 +324,7 @@
           "links": []
         }
       ],
-      "title": "🧬 Seed-VC Voice Conversion (Timbre Transfer)",
+      "title": "🧬 Seed-VC v2 Voice Conversion (SoTA Timbre)",
       "properties": {
         "aux_id": "Kraven1109/TTSS",
         "ver": "cfa5fffa640f994fdc62b2ba6af23e21330e5340",
@@ -337,15 +337,15 @@
       },
       "widgets_values": [
         "seed_vc",
-        "xlsr_tiny",
-        50,
-        1
+        "seed_vc_v2 (SoTA Timbre)",
+        30,
+        1.0
       ],
       "widgets_values_named": {
         "sts_engine": "seed_vc",
-        "preset": "xlsr_tiny",
-        "diffusion_steps": 50,
-        "speed": 1
+        "preset": "seed_vc_v2 (SoTA Timbre)",
+        "diffusion_steps": 30,
+        "speed": 1.0
       },
       "color": "#1f3b25",
       "bgcolor": "#2d4a34"
@@ -801,11 +801,14 @@
       "title": "Usage Guide — Edge-TTS + Seed-VC Voice Cloning Pipeline",
       "properties": {},
       "widgets_values": [
-        "# Dynamic TTS + Seed-VC Voice Cloning & Studio Mastering Pipeline\n\n4-stage audio workflow combining **Dynamic Multi-Engine TTS** with **Seed-VC (`xlsr_tiny` / `whisper_small_wavenet`)** timbre transfer and `-1.0 dBFS` studio mastering.\n\n## Stages & Controls (`#990 PIPELINE CONTROL PANEL`)\n1. **Stage 1 — Dynamic TTS (`#2`)**: Choose an engine (`edge-tts`, `vieneu`, `kokoro`, `cosyvoice`) — the **`model`**, **`language`**, and **`voice`** dropdowns update automatically!\n   - **Vietnamese (Cloud, clean pacing for Seed-VC):** `edge-tts` + `Vietnamese (vi-VN)` + `vi-VN-NamMinhNeural`\n   - **Vietnamese (100% Offline 48kHz):** `vieneu` + `VieNeu-v3-Turbo (48kHz — Auto GPU/CPU)` + 25 built-in Northern/Central/Southern presets\n   - **English (Ultra-Fast Offline CPU):** `kokoro` + `af_heart`\n   - **Multilingual (EN/ZH/JA/KO):** `cosyvoice` + `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B`\n2. **Stage 2 — Voice Conversion (`#1` -> `#5`)**: Load a clean 10-30s reference clip in **`#1 Reference Voice Sample Loader`**. `Seed-VC` transfers that speaker timbre onto Stage 1 speech while preserving exact Vietnamese tones and rhythm.\n3. **Stage 3 — Studio Normalization (`#7`)**: Normalizes peaks to **`-1.0 dBFS`** with gentle bandpass filtering (`50 Hz - 16 kHz`).\n4. **Stage 4 — Export & Preview (`#11` / `#16`)**: Audition inline and export WAV to `output/`.\n\n> **Quick Tip:** Use **`#990 PIPELINE CONTROL PANEL`** to bypass Stage 2 (pure TTS output) or Stage 3 (raw Seed-VC output). For direct 1-stage offline Vietnamese zero-shot cloning without Edge-TTS, open **`VieNeu_Vietnamese_Voice_Clone_Local.json`**."
+        "# Dynamic TTS + Seed-VC Voice Cloning & Studio Mastering Pipeline\n\n4-stage audio workflow combining **Dynamic Multi-Engine TTS** with **Seed-VC v2 (`seed_vc_v2 (SoTA Timbre)` / `seed_vc_v2_style`)** timbre transfer and `-1.0 dBFS` studio mastering.\n\n## Stages & Controls (`#990 PIPELINE CONTROL PANEL`)\n1. **Stage 1 — Dynamic TTS (`#2`)**: Choose an engine (`edge-tts`, `vieneu`, `kokoro`, `cosyvoice`) — the **`model`**, **`language`**, and **`voice`** dropdowns update automatically!\n   - **Vietnamese (Cloud, clean pacing for Seed-VC):** `edge-tts` + `Vietnamese (vi-VN)` + `vi-VN-NamMinhNeural`\n   - **Vietnamese (100% Offline 48kHz):** `vieneu` + `VieNeu-v3-Turbo (48kHz — Auto GPU/CPU)` + 25 built-in Northern/Central/Southern presets\n   - **English (Ultra-Fast Offline CPU):** `kokoro` + `af_heart`\n   - **Multilingual (EN/ZH/JA/KO):** `cosyvoice` + `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B`\n2. **Stage 2 — Voice Conversion (`#1` -> `#5`)**: Load a clean 10-30s reference clip in **`#1 Reference Voice Sample Loader`**. `Seed-VC` transfers that speaker timbre onto Stage 1 speech while preserving exact Vietnamese tones and rhythm.\n3. **Stage 3 — Studio Normalization (`#7`)**: Normalizes peaks to **`-1.0 dBFS`** with gentle bandpass filtering (`50 Hz - 16 kHz`).\n4. **Stage 4 — Export & Preview (`#11` / `#16`)**: Audition inline and export WAV to `output/`.\n\n> **Quick Tip:** Use **`#990 PIPELINE CONTROL PANEL`** to bypass Stage 2 (pure TTS output) or Stage 3 (raw Seed-VC output). For direct 1-stage offline Vietnamese zero-shot cloning without Edge-TTS, open **`VieNeu_Vietnamese_Voice_Clone_Local.json`**."
       ],
       "color": "#222",
       "bgcolor": "#333",
-      "id": 998
+      "id": 998,
+      "widgets_values_named": {
+        "text": "# Dynamic TTS + Seed-VC Voice Cloning & Studio Mastering Pipeline\n\n4-stage audio workflow combining **Dynamic Multi-Engine TTS** with **Seed-VC v2 (`seed_vc_v2 (SoTA Timbre)` / `seed_vc_v2_style`)** timbre transfer and `-1.0 dBFS` studio mastering.\n\n## Stages & Controls (`#990 PIPELINE CONTROL PANEL`)\n1. **Stage 1 — Dynamic TTS (`#2`)**: Choose an engine (`edge-tts`, `vieneu`, `kokoro`, `cosyvoice`) — the **`model`**, **`language`**, and **`voice`** dropdowns update automatically!\n   - **Vietnamese (Cloud, clean pacing for Seed-VC):** `edge-tts` + `Vietnamese (vi-VN)` + `vi-VN-NamMinhNeural`\n   - **Vietnamese (100% Offline 48kHz):** `vieneu` + `VieNeu-v3-Turbo (48kHz — Auto GPU/CPU)` + 25 built-in Northern/Central/Southern presets\n   - **English (Ultra-Fast Offline CPU):** `kokoro` + `af_heart`\n   - **Multilingual (EN/ZH/JA/KO):** `cosyvoice` + `Fun-CosyVoice3-0.5B` / `CosyVoice2-0.5B`\n2. **Stage 2 — Voice Conversion (`#1` -> `#5`)**: Load a clean 10-30s reference clip in **`#1 Reference Voice Sample Loader`**. `Seed-VC` transfers that speaker timbre onto Stage 1 speech while preserving exact Vietnamese tones and rhythm.\n3. **Stage 3 — Studio Normalization (`#7`)**: Normalizes peaks to **`-1.0 dBFS`** with gentle bandpass filtering (`50 Hz - 16 kHz`).\n4. **Stage 4 — Export & Preview (`#11` / `#16`)**: Audition inline and export WAV to `output/`.\n\n> **Quick Tip:** Use **`#990 PIPELINE CONTROL PANEL`** to bypass Stage 2 (pure TTS output) or Stage 3 (raw Seed-VC output). For direct 1-stage offline Vietnamese zero-shot cloning without Edge-TTS, open **`VieNeu_Vietnamese_Voice_Clone_Local.json`**."
+      }
     }
   ],
   "links": [
@@ -893,7 +896,7 @@
     },
     {
       "id": 2,
-      "title": "🎙️ STAGE 2: VOICE CLONING (SEED-VC)",
+      "title": "🎙️ STAGE 2: VOICE CLONING (SEED-VC V2 SOTA)",
       "bounding": [
         -140,
         -60,

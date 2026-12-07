@@ -59,12 +59,13 @@ class SeedVCWrapper:
         else:
             self.device = device
             
-        # Load base model and configuration
+        # Load base model and configuration (skip unused F0 44kHz singing model to save VRAM)
         self._load_base_model()
-        
-        # Load F0 conditioned model
-        self._load_f0_model()
-        
+        self.model_f0 = None
+        self.hop_length_f0 = self.hop_length
+        self.sr_f0 = self.sr
+        self.to_mel_f0 = self.to_mel
+
         # Load additional modules
         self._load_additional_modules()
         
@@ -175,16 +176,7 @@ class SeedVCWrapper:
         except Exception:
             self.bigvgan_model = None
         
-        bigvgen_ckpt_path_44k = os.path.join(models_dir, "TTS", "bigvgan_v2_44khz_128band_512x")
-        if not os.path.exists(bigvgen_ckpt_path_44k):
-            bigvgen_ckpt_path_44k = "nvidia/bigvgan_v2_44khz_128band_512x"
-
-        try:
-            self.bigvgan_44k_model = bigvgan.BigVGAN.from_pretrained(bigvgen_ckpt_path_44k, use_cuda_kernel=False)
-            self.bigvgan_44k_model.remove_weight_norm()
-            self.bigvgan_44k_model = self.bigvgan_44k_model.eval().to(self.device)
-        except Exception:
-            self.bigvgan_44k_model = None
+        self.bigvgan_44k_model = None
         
         # Load RMVPE for F0 extraction
         rmvpe_model_path = os.path.join(model_path, "rmvpe.pt")
