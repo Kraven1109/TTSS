@@ -80,6 +80,8 @@ class ModelManager:
         key = f"vieneu:{mode}:{backend}:{eff_device}"
         with self._lock(key):
             if key not in self._cache:
+                # Disable CUDA-graph fused frame path by default for PyTorch 2.14+ / Transformers 5.x stability
+                os.environ.setdefault("VIENEU_FUSED_FRAME", "0")
                 from vieneu import Vieneu  # type: ignore[import-not-found]
 
                 if mode == "v3nano":

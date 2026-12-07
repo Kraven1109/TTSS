@@ -27,3 +27,4 @@ conformer
 modelscope
 inflect
 wetext
+x-transformers

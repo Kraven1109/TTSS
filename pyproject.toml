@@ -45,6 +45,7 @@ cloning = [
     "openai-whisper",
     "conformer>=0.3.2",
     "wetext",
+    "x-transformers",
     "webrtcvad-wheels>=2.0.14",
 ]
 # All Standard Engines Combined
