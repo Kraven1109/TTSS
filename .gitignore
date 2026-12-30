@@ -139,3 +139,9 @@ tests/sts_test_outputs/
 .mutmut-cache
 mutants/
 .kilo/
+
+# Internal dev docs (local only)
+docs/HANDOFF.md
+docs/plans/
+docs/changelogs/
+docs/vietnamese_tts_investigation_report.md
