@@ -140,7 +140,9 @@ tests/sts_test_outputs/
 mutants/
 .kilo/
 
-# Internal dev docs (local only)
+# Internal dev docs & agent configs (local only)
+.agents/
+AGENTS.md
 docs/HANDOFF.md
 docs/plans/
 docs/changelogs/

@@ -29,9 +29,9 @@ Dedicated zero-shot voice cloning from a short reference clip (3–10s).
 ## 3. `TTSSSpeechConversion` (`🧬 TTSS Speech Conversion (STS)`)
 Transfers the speaker timbre from `reference_audio` onto `source_audio` while preserving source pacing and performance.
 
-- **Engine Selection Guide (Ear-Verified):**
-  - **`cosyvoice_vc`** (`Fun-CosyVoice3-0.5B`) — **Recommended for Vietnamese** (Bắc/Trung/Nam) and tonal languages; preserves tones with zero foreign accent.
-  - **`seed_vc`** (`seed_vc_v2 (SoTA Timbre)` / `seed_vc_v2_style`) — **Recommended for English** zero-shot timbre & style/accent conversion (Top 1–2 open-source English STS).
+- **Engine Selection Guide:**
+  - **`cosyvoice_vc`** (`Fun-CosyVoice3-0.5B`) — **Recommended for Vietnamese** (Bắc/Trung/Nam) and tonal languages; preserves tones cleanly. Pair with a same-gender source voice.
+  - **`seed_vc`** (`seed_vc_v2 (SoTA Timbre)` / `seed_vc_v2_style`) — **Recommended for English** zero-shot timbre & style/accent conversion.
 - **Required inputs:** `sts_engine` (`seed_vc`, `cosyvoice_vc`), `source_audio` (`AUDIO`), `reference_audio` (`AUDIO`).
 - **Optional inputs:** `preset` (Seed-VC v2/v1 presets or local CosyVoice models), `diffusion_steps` (`INT`, shown only for `seed_vc`), `speed` (`FLOAT`).
 - **Outputs:** `converted_audio` (`AUDIO`), `converted_audio_path` (`AUDIOPATH`).
@@ -42,4 +42,4 @@ Transfers the speaker timbre from `reference_audio` onto `source_audio` while pr
 - **`TTSSEnhanceAudio`**: Studio bandpass (`50 Hz – 16 kHz`), optional spectral denoise, soft noise gate, and `-1.0 dBFS` peak normalization.
 - **`TTSSCombineAudio`**: Concatenates up to 4 `AUDIO` inputs with `gap_ms`.
 - **`TTSSPreviewAudio`**: Inline HTML5 audio playback on the ComfyUI canvas.
-- **`TTSSSaveAudio`**: Saves WAV / MP3 / FLAC / OGG to ComfyUI `output/`.
+- **`TTSSSaveAudio`**: Saves WAV / MP3 / FLAC / OGG inside ComfyUI `output/` with path-traversal containment, safe relative subfolder support (e.g. `episode_01/scene_02`), and optional timestamp suffix.
