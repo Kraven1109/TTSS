@@ -67,10 +67,14 @@ class TTSSSpeechConversion:
         reference_audio_path = validate_and_resolve_audio(reference_audio, param_name="reference_audio", required=True)
         assert source_audio_path is not None and reference_audio_path is not None
 
-        file_hash = hashlib.md5(f"{sts_engine}_{source_audio_path}_{reference_audio_path}_{time.time()}".encode()).hexdigest()[:8]
+        file_hash = hashlib.md5(
+            f"{sts_engine}_{source_audio_path}_{reference_audio_path}_{time.time()}".encode()
+        ).hexdigest()[:8]
         out_file = os.path.join(output_path, f"sts_{sts_engine}_{file_hash}.wav")
 
-        print(f"[TTSS] Running Speech-to-Speech conversion: engine='{sts_engine}', preset='{preset}', steps={diffusion_steps}")
+        print(
+            f"[TTSS] Running Speech-to-Speech conversion: engine='{sts_engine}', preset='{preset}', steps={diffusion_steps}"
+        )
 
         if sts_engine == "seed_vc":
             try:

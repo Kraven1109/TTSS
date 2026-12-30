@@ -6,12 +6,12 @@ Validates synthesis output WAV generation using reference audio sample_ref.wav a
 import os
 import sys
 import time
-from typing import Any
 
 if sys.platform == "win32":
     import io
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
-    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT_DIR not in sys.path:
@@ -64,7 +64,7 @@ def test_vieneu_vietnamese_synthesis() -> bool:
             voice="zero_shot",
             speed=1.0,
             reference_audio=REF_AUDIO,
-            prompt_text=prompt_transcript
+            prompt_text=prompt_transcript,
         )
         elapsed = time.time() - start_t
         if os.path.exists(res) and os.path.getsize(res) > 1000:

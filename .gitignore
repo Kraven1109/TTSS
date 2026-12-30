@@ -136,4 +136,6 @@ tests/__pycache__/
 tests/output/
 tests/sts_test_outputs/
 .ruff_cache/
+.mutmut-cache
+mutants/
 .kilo/

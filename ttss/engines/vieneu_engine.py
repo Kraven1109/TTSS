@@ -97,22 +97,24 @@ class VieNeuEngine(TTSEngine):
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
         tts_instance: Any = MODEL_MANAGER.get_vieneu(model_variant=model_variant, device=device)
-        sample_rate: int = int(getattr(tts_instance, "sample_rate", 24000 if "nano" in model_variant.lower() else 48000))
+        sample_rate: int = int(
+            getattr(tts_instance, "sample_rate", 24000 if "nano" in model_variant.lower() else 48000)
+        )
 
         # Optional custom Southern LoRA adapter (only applies on PyTorch backend when present)
         if self.models_path and getattr(tts_instance, "backend", "") == "pytorch":
             lora_dir = os.path.join(self.models_path, "vieneu", "lora_southern")
             if os.path.exists(os.path.join(lora_dir, "adapter_model.safetensors")) and hasattr(tts_instance, "engine"):
                 try:
-                    model_obj = getattr(tts_instance.engine, "model", None)
+                    model_obj: Any = getattr(tts_instance.engine, "model", None)
                     if model_obj is not None and not getattr(model_obj, "_lora_southern_loaded", False):
                         from peft import PeftModel
 
-                        model_class = model_obj.__class__
+                        model_class: Any = model_obj.__class__
                         model_class.get_input_embeddings = lambda self_m: getattr(self_m, "text_embeddings", None)
                         model_class.set_input_embeddings = lambda self_m, val: setattr(self_m, "text_embeddings", val)
                         model_class.prepare_inputs_for_generation = lambda _self_m, *_a, **_kw: {}
-                        peft_model = PeftModel.from_pretrained(model_obj, lora_dir)
+                        peft_model: Any = PeftModel.from_pretrained(model_obj, lora_dir)
                         tts_instance.engine.model = peft_model.merge_and_unload()
                         tts_instance.engine.model._lora_southern_loaded = True
                 except Exception as e:

@@ -3,6 +3,7 @@
 Test script for SpargeAttn - from https://github.com/woct0rdho/SpargeAttn
 Tests if spas_sage_attn is properly installed and working.
 """
+
 import torch
 import torch.nn.functional as F
 from torch.nn.attention import SDPBackend, sdpa_kernel
@@ -17,9 +18,7 @@ def get_rtol_atol(actual, expect):
     actual = actual.float()
     expect = expect.float()
     diff = (actual - expect).abs()
-    eps = torch.tensor(
-        torch.finfo(actual.dtype).eps, device=actual.device, dtype=actual.dtype
-    )
+    eps = torch.tensor(torch.finfo(actual.dtype).eps, device=actual.device, dtype=actual.dtype)
     rdiff = diff / torch.maximum(torch.maximum(actual.abs(), expect.abs()), eps)
     return (
         f"mean_rtol={rdiff.mean().item():.3g} "
@@ -40,9 +39,9 @@ def main():
     k = torch.randn_like(q)
     v = torch.randn_like(q)
 
-    print("="*80)
+    print("=" * 80)
     print("SpargeAttn Test")
-    print("="*80)
+    print("=" * 80)
     print(f"Input shape: {tuple(q.shape)}, device: {q.device}, dtype: {q.dtype}")
 
     # 'Mathematically correct' implementation
@@ -54,7 +53,7 @@ def main():
 
     print(f"\nSparge vs Math: {get_rtol_atol(out_sparge, out_math)}")
     print("\n✅ The above (except max_rtol) should be < 0.05 (on RTX 20xx/30xx) or < 0.1 (on RTX 40xx/50xx)")
-    print("="*80)
+    print("=" * 80)
 
 
 if __name__ == "__main__":

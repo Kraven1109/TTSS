@@ -17,23 +17,16 @@ class TTSEngine(ABC):
     requires_gpu: bool = False
 
     @abstractmethod
-    def synthesize(
-        self,
-        text: str,
-        output_file: str,
-        voice: str,
-        speed: float = 1.0,
-        **kwargs
-    ) -> str:
+    def synthesize(self, text: str, output_file: str, voice: str, speed: float = 1.0, **kwargs) -> str:
         """Synthesize speech from text.
-        
+
         Args:
             text: Input text to synthesize
             output_file: Path to save output audio
             voice: Voice identifier
             speed: Speech speed multiplier (1.0 = normal)
             **kwargs: Engine-specific parameters
-            
+
         Returns:
             Path to output audio file
         """
@@ -51,6 +44,7 @@ class TTSEngine(ABC):
     def get_dependency_error(self) -> str | None:
         """Get diagnostic import error message if engine is unavailable."""
         from ..utils import get_engine_import_error
+
         return get_engine_import_error(self.name)
 
     def cleanup(self):

@@ -126,8 +126,10 @@ class TTSSTextToSpeech:
 
             eng = EdgeTTSEngine(tts_models_path)
             valid_voices = eng.get_voices()
-            resolved_voice = voice if voice in valid_voices else (
-                "vi-VN-NamMinhNeural" if "vi-VN-NamMinhNeural" in valid_voices else valid_voices[0]
+            resolved_voice = (
+                voice
+                if voice in valid_voices
+                else ("vi-VN-NamMinhNeural" if "vi-VN-NamMinhNeural" in valid_voices else valid_voices[0])
             )
             eng.synthesize(text=final_text, output_file=output_file, voice=resolved_voice, speed=speed)
 

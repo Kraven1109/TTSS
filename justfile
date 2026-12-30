@@ -3,93 +3,139 @@ set dotenv-required := false
 
 # Default shell — just picks windows-shell automatically when os() == "windows"
 set shell := ["bash", "-cu"]
-set windows-shell := ["powershell", "-NoLogo", "-NoProfile", "-Command"]
+set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
-# C1 & C2: Must set UV_PROJECT_ENVIRONMENT before every run (.agents/AGENTS.md §Environment).
-# Custom node shares venv with parent ComfyUI install or dedicated centralized env.
+# Custom node shares venv with parent ComfyUI install (overridable via COMFYUI_TTSS_VENV / .env).
 export UV_PROJECT_ENVIRONMENT := env_var_or_default("COMFYUI_TTSS_VENV", if os() == "windows" {
     "D:\\envs_AIO_win\\Comfy-env\\.venv"
 } else {
-    env_var_or_default("HOME", "/root") + "/envs_AIO/ComfyUI-TTSS/.venv"
+    env_var_or_default("HOME", "/root") + "/envs_AIO/comfyUI_DATA1/.venv"
 })
 export VIRTUAL_ENV := UV_PROJECT_ENVIRONMENT
 export PYTHONUTF8 := "1"
 export UV_NO_ENV_FILE := "1"
 
 default:
-	just --list
+    just --list
 
-# ── Dependency sync (installs dev/lint/types into the SHARED env above) ──────
+# ── Universal Python Runner (never triggers uv sync on ComfyUI host venv) ────
+[unix]
+[positional-arguments]
+py *args:
+    uv run --no-sync python "$@"
 
-sync *args:
-	uv sync --all-extras {{args}}
+[windows]
+py *args:
+    uv run --no-sync python {{args}}
 
-sync-all:
-	uv sync --all-extras
-
-# Sync ONLY lint + types groups — use when venv already has heavy TTS deps.
-sync-quality:
-	uv sync --group lint --group types
-
-# ── Quality Control ──────────────────────────────────────────────────────────
-
+# ── Quality Control (non-destructive, covers ALL nodes*.py + ttss/ + tests/) ─
 lint:
-	uv run ruff check ttss/ nodes.py tests/
+    uvx ruff check ttss/ nodes*.py scripts/ tests/
 
 fix:
-	uv run ruff check --fix ttss/ nodes.py tests/
-	uv run ruff format ttss/ nodes.py tests/
+    uvx ruff check --fix ttss/ nodes*.py scripts/ tests/
+    uvx ruff format ttss/ nodes*.py scripts/ tests/
 
 format:
-	uv run ruff format ttss/ nodes.py tests/
+    uvx ruff format ttss/ nodes*.py scripts/ tests/
 
 format-check:
-	uv run ruff format ttss/ nodes.py tests/ --check
+    uvx ruff format ttss/ nodes*.py scripts/ tests/ --check
 
+[unix]
 typecheck:
-	uv run pyright
+    uvx pyright --pythonpath "${UV_PROJECT_ENVIRONMENT}/bin/python"
 
-# Run pytest unit tests
-test:
-	uv run pytest tests/ -v
+[windows]
+typecheck:
+    uvx pyright --pythonpath "${env:UV_PROJECT_ENVIRONMENT}\Scripts\python.exe"
 
-quality: fix format-check typecheck test
+# Fast deterministic offline unit tests (<1s, no GPU / no network; ephemeral pytest overlay)
+[unix]
+[positional-arguments]
+test *args:
+    uv run --no-sync --with pytest python -m pytest tests/test_unit_core.py -v "$@"
 
-# ── Diagnostic & Verification Test Suite (.agents/AGENTS.md §Quick Reference) ─
+[windows]
+test *args:
+    uv run --no-sync --with pytest python -m pytest tests/test_unit_core.py -v {{args}}
 
+# Full CI quality gate (non-mutating: lint + format-check + typecheck + offline unit tests)
+quality: lint format-check typecheck test
+
+# ── On-Demand Mutation Testing (ephemeral overlay — never modifies ComfyUI venv) ──
+[unix]
+[positional-arguments]
+mutate *args:
+    OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut run "$@"
+
+[windows]
+mutate *args:
+    uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut run {{args}}
+
+[unix]
+[positional-arguments]
+mutate-results *args:
+    uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut results "$@"
+
+[windows]
+mutate-results *args:
+    uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut results {{args}}
+
+[unix]
+[positional-arguments]
+mutate-summary *args:
+    just py scripts/mutate_summary.py "$@"
+
+[windows]
+mutate-summary *args:
+    just py scripts/mutate_summary.py {{args}}
+
+[unix]
+[positional-arguments]
+mutate-show *args:
+    uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut show "$@"
+
+[windows]
+mutate-show *args:
+    uv run --no-sync --with "mutmut>=3.2.0" --with pytest mutmut show {{args}}
+
+[unix]
+mutate-clean:
+    rm -rf mutants
+
+[windows]
+mutate-clean:
+    powershell -Command "Remove-Item -Recurse -Force mutants -ErrorAction SilentlyContinue"
+
+# ── Diagnostic & Engine Integration Suites (GPU / Network) ───────────────────
 lint-stats:
-	uv run ruff check --statistics ttss/ nodes.py tests/
+    uvx ruff check --statistics ttss/ nodes*.py scripts/ tests/
 
 pyright-stats:
-	uv run pyright --stats
+    uvx pyright --stats
 
-# Run full engine integration verification scripts
 test-tts:
-	uv run python tests/test_tts_engines.py
+    just py tests/test_tts_engines.py
 
 test-clone:
-	uv run python tests/test_voice_cloning.py
+    just py tests/test_voice_cloning.py
 
 test-sts:
-	uv run python tests/test_sts_engines.py
+    just py tests/test_sts_engines.py
 
 test-all: test-tts test-clone test-sts
 
-# Scan nodes.py + engine manifests for ComfyUI contract violations and dependency health
 check-packages:
-	uv run python tests/check_packages.py
+    just py tests/check_packages.py
 
-# ── ComfyUI integration helpers ──────────────────────────────────────────────
+# ── Cleanup ──────────────────────────────────────────────────────────────────
+[unix]
+clean:
+    find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    find . -type f -name "*.pyc" -delete 2>/dev/null || true
+    rm -rf .pytest_cache .ruff_cache mutants
 
-# Copy/link this custom node into the parent ComfyUI/custom_nodes directory
-COMFYUI_NODES_DIR := env_var_or_default("COMFYUI_PATH", "D:\\Apps\\ComfyUI_portable\\ComfyUI") + "\\custom_nodes"
-
-install-node:
-	if (Test-Path -LiteralPath "{{COMFYUI_NODES_DIR}}\\comfyUI-TTSS") { Write-Host "Already installed at {{COMFYUI_NODES_DIR}}\\comfyUI-TTSS — remove it first to reinstall."; exit 1 }; \
-	New-Item -ItemType SymbolicLink -Path "{{COMFYUI_NODES_DIR}}\\comfyUI-TTSS" -Target (Get-Location).Path -Force
-
-uninstall-node:
-	if (Test-Path -LiteralPath "{{COMFYUI_NODES_DIR}}\\comfyUI-TTSS") { \
-		Remove-Item "{{COMFYUI_NODES_DIR}}\\comfyUI-TTSS" -Force; \
-		Write-Host "Removed symlink from {{COMFYUI_NODES_DIR}}\\comfyUI-TTSS" \
-	} else { Write-Host "No symlink present at {{COMFYUI_NODES_DIR}}\\comfyUI-TTSS" }
+[windows]
+clean:
+    powershell -Command "Get-ChildItem -Recurse -Filter '__pycache__' | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; Get-ChildItem -Recurse -Filter '*.pyc' | Remove-Item -Force -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force .pytest_cache, .ruff_cache, mutants -ErrorAction SilentlyContinue"

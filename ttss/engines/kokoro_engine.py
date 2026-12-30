@@ -36,9 +36,11 @@ class KokoroEngine(TTSEngine):
         """Check if kokoro-onnx is installed."""
         try:
             from kokoro_onnx import Kokoro
+
             return True
         except ImportError as e:
             from ..utils import record_engine_import_error
+
             record_engine_import_error(self.name, f"ImportError: {e!s}", engine_key=self.name)
             return False
 
@@ -75,13 +77,7 @@ class KokoroEngine(TTSEngine):
                 raise RuntimeError(f"[Kokoro] Failed to download voices: {e}")
 
     def synthesize(
-        self,
-        text: str,
-        output_file: str,
-        voice: str = "af_heart",
-        speed: float = 1.0,
-        lang_code: str = "a",
-        **kwargs
+        self, text: str, output_file: str, voice: str = "af_heart", speed: float = 1.0, lang_code: str = "a", **kwargs
     ) -> str:
         """Synthesize speech using Kokoro."""
         import re
@@ -94,8 +90,15 @@ class KokoroEngine(TTSEngine):
 
         # Map language code
         lang_map = {
-            "a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr",
-            "h": "hi", "i": "it", "j": "ja", "p": "pt-br", "z": "zh",
+            "a": "en-us",
+            "b": "en-gb",
+            "e": "es",
+            "f": "fr-fr",
+            "h": "hi",
+            "i": "it",
+            "j": "ja",
+            "p": "pt-br",
+            "z": "zh",
         }
         lang = lang_map.get(lang_code, "en-us")
 
@@ -104,7 +107,7 @@ class KokoroEngine(TTSEngine):
 
         # Split text for long-form processing
         max_phonemes = 400
-        sentences = re.split(r'(?<=[.!?])\s+', text.strip())
+        sentences = re.split(r"(?<=[.!?])\s+", text.strip())
         sentences = [s.strip() for s in sentences if s.strip()]
 
         if len(sentences) <= 1 or len(text) < 200:

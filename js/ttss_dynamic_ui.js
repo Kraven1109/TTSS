@@ -39,7 +39,7 @@ async function fetchCatalog(force = false) {
     return catalogPromise;
 }
 
-function toggleWidget(widget, show) {
+function toggleWidget(widget, show, node = null) {
     if (!widget) return;
     if (!origProps.has(widget)) {
         origProps.set(widget, {
@@ -50,15 +50,33 @@ function toggleWidget(widget, show) {
     const saved = origProps.get(widget);
     const origType = saved.origType || "combo";
     const origComputeSize = saved.origComputeSize || (() => [220, 26]);
+    const pairedInput = Array.isArray(node?.inputs)
+        ? node.inputs.find((inp) => inp && (inp.name === widget.name || inp.widget?.name === widget.name))
+        : null;
 
-    // 1. ComfyUI v1.x Frontend
-    widget.hidden = !show;
+    if (show) {
+        // Restore type BEFORE hidden: ComfyUI v1.x set type() syncs _visibility from _rawOptions.hidden,
+        // and set hidden(false) skips updating _rawOptions.hidden while type is still a legacy hidden type.
+        widget.type = origType;
+        widget.hidden = false;
+        widget.computeSize = origComputeSize;
+        if (pairedInput && Array.isArray(pairedInput.pos) && pairedInput.pos[0] < -10000) {
+            delete pairedInput.pos;
+        }
+    } else {
+        widget.hidden = true;
+        widget.type = "ttssHidden";
+        widget.computeSize = () => [0, -4];
+        widget.y = undefined;
+        widget.last_y = undefined;
+        // Move unlinked hidden widget input slots off-canvas so LiteGraph hit-testing
+        // cannot hijack clicks/wires onto hidden widgets.
+        if (pairedInput && pairedInput.link == null) {
+            pairedInput.pos = [-99999, -99999];
+        }
+    }
 
-    // 2. Legacy LiteGraph fallback
-    widget.type = show ? origType : "ttssHidden";
-    widget.computeSize = show ? origComputeSize : () => [0, -4];
-
-    // 3. DOM fallback
+    // DOM fallback
     if (widget.element) {
         widget.element.hidden = !show;
         widget.element.style.display = show ? "" : "none";
@@ -169,14 +187,14 @@ function syncTTSNode(node, catalog, preferKeepCurrent = true) {
     if (modelWidget) {
         const showModel = visible.includes("model");
         setComboOptions(modelWidget, entry.models, entry.default_model, preferKeepCurrent);
-        toggleWidget(modelWidget, showModel);
+        toggleWidget(modelWidget, showModel, node);
     }
 
     // 2. Language dropdown
     if (langWidget) {
         const showLang = visible.includes("language");
         setComboOptions(langWidget, entry.languages, entry.default_language, preferKeepCurrent);
-        toggleWidget(langWidget, showLang);
+        toggleWidget(langWidget, showLang, node);
     }
 
     // 3. Voice dropdown (with live Edge-TTS language filtering!)
@@ -193,7 +211,7 @@ function syncTTSNode(node, catalog, preferKeepCurrent = true) {
             ? entry.default_voice
             : voiceList[0];
         setComboOptions(voiceWidget, voiceList, fallbackVoice, preferKeepCurrent);
-        toggleWidget(voiceWidget, showVoice);
+        toggleWidget(voiceWidget, showVoice, node);
     }
 
     updateStatusBadge(node, entry);
@@ -215,17 +233,17 @@ function syncVoiceCloneNode(node, catalog, preferKeepCurrent = true) {
 
     if (modelWidget) {
         setComboOptions(modelWidget, entry.models, entry.default_model, preferKeepCurrent);
-        toggleWidget(modelWidget, visible.includes("model"));
+        toggleWidget(modelWidget, visible.includes("model"), node);
     }
     if (langWidget) {
         setComboOptions(langWidget, entry.languages, entry.default_language, preferKeepCurrent);
-        toggleWidget(langWidget, visible.includes("language"));
+        toggleWidget(langWidget, visible.includes("language"), node);
     }
     if (promptWidget) {
-        toggleWidget(promptWidget, visible.includes("prompt_text"));
+        toggleWidget(promptWidget, visible.includes("prompt_text"), node);
     }
     if (instructWidget) {
-        toggleWidget(instructWidget, visible.includes("instruct_text"));
+        toggleWidget(instructWidget, visible.includes("instruct_text"), node);
     }
 
     updateStatusBadge(node, entry);
@@ -245,10 +263,10 @@ function syncSTSNode(node, catalog, preferKeepCurrent = true) {
 
     if (presetWidget) {
         setComboOptions(presetWidget, entry.models, entry.default_model, preferKeepCurrent);
-        toggleWidget(presetWidget, visible.includes("preset"));
+        toggleWidget(presetWidget, visible.includes("preset"), node);
     }
     if (stepsWidget) {
-        toggleWidget(stepsWidget, visible.includes("diffusion_steps"));
+        toggleWidget(stepsWidget, visible.includes("diffusion_steps"), node);
     }
 
     updateStatusBadge(node, entry);

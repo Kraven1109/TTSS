@@ -70,7 +70,11 @@ class CosyVoiceEngine(TTSEngine):
             )
 
         raw_model_id = kwargs.get("model_id") or kwargs.get("model_name") or kwargs.get("model")
-        model_id = str(raw_model_id) if raw_model_id and str(raw_model_id) not in ("None", "default", "") else self.default_model
+        model_id = (
+            str(raw_model_id)
+            if raw_model_id and str(raw_model_id) not in ("None", "default", "")
+            else self.default_model
+        )
         precision = str(kwargs.get("precision", "fp32"))
         model = MODEL_MANAGER.get_cosyvoice(
             model_id,
@@ -97,10 +101,14 @@ class CosyVoiceEngine(TTSEngine):
             else:
                 generator = model.inference_cross_lingual(text, reference_audio, speed=speed)
         elif instruct_text and len(instruct_text.strip()) > 0 and hasattr(model, "inference_instruct"):
-            target_speaker = voice if voice in self.get_voices() and voice not in ("cross_lingual", "zero_shot") else "中文女"
+            target_speaker = (
+                voice if voice in self.get_voices() and voice not in ("cross_lingual", "zero_shot") else "中文女"
+            )
             generator = model.inference_instruct(text, target_speaker, instruct_text.strip(), speed=speed)
         else:
-            target_speaker = voice if voice in self.get_voices() and voice not in ("cross_lingual", "zero_shot") else "中文女"
+            target_speaker = (
+                voice if voice in self.get_voices() and voice not in ("cross_lingual", "zero_shot") else "中文女"
+            )
             generator = model.inference_sft(text, target_speaker, speed=speed)
 
         if generator is None:

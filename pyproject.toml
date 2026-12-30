@@ -77,7 +77,7 @@ packages = ["ttss"]
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-exclude = ["ttss/vendor", "_scratch", "output", "models", "docs"]
+exclude = ["ttss/vendor", "_scratch", "output", "models", "docs", "mutants"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "C4", "B", "UP", "SIM", "RUF", "N", "TRY", "ARG"]
@@ -118,7 +118,7 @@ reportPrivateUsage = false
 reportUnusedExpression = false
 reportUnnecessaryIsInstance = false
 reportUnnecessaryComparison = false
-exclude = ["ttss/vendor", "tests", "_scratch", "web", "voice_samples", "examples", "models", "output", "docs"]
+exclude = ["ttss/vendor", "tests", "_scratch", "web", "voice_samples", "examples", "models", "output", "docs", "mutants"]
 
 [[tool.pyright.executionEnvironments]]
 root = "ttss/engines"
@@ -134,3 +134,31 @@ reportArgumentType = false
 root = "nodes*.py"
 reportAttributeAccessIssue = false
 reportArgumentType = false
+
+# ── On-demand Mutation Testing (scoped to pure-logic & DSP modules) ──────────
+[tool.mutmut]
+source_paths = [
+    "ttss/audio_preprocess.py",
+    "ttss/catalog_service.py",
+    "ttss/utils.py",
+    "ttss/engines/edge_tts_engine.py",
+    "nodes_audio_dsp.py",
+]
+mutate_only_covered_lines = true
+process_isolation = "forkserver"
+timeout_multiplier = 5.0
+timeout_constant = 0.5
+do_not_mutate_patterns = [
+    '^\s*print\(',
+]
+pytest_add_cli_args = ["--tb=no"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_unit_core.py",
+]
+also_copy = [
+    "ttss",
+    "nodes_audio_dsp.py",
+    "nodes_tts.py",
+    "nodes_voice_clone.py",
+    "nodes.py",
+]

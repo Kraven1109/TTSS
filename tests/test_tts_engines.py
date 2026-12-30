@@ -25,7 +25,12 @@ def test_catalog_and_adapters() -> None:
     assert cat["sts_engines"] == ["seed_vc", "cosyvoice_vc"]
     for eid in cat["tts_engines"] + cat["sts_engines"]:
         assert eid in cat["engines"]
-        assert cat["engines"][eid]["status"] in ("installed", "downloadable", "missing_dependencies", "manual_setup_required")
+        assert cat["engines"][eid]["status"] in (
+            "installed",
+            "downloadable",
+            "missing_dependencies",
+            "manual_setup_required",
+        )
 
     assert EdgeTTSEngine(models_dir).is_available()
     assert KokoroEngine(models_dir).is_available()

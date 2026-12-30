@@ -201,7 +201,8 @@ class ModelManager:
 
     def unload_cosyvoice(self, model_dir_or_id: str | None = None) -> None:
         keys = [
-            k for k in list(self._cache.keys())
+            k
+            for k in list(self._cache.keys())
             if k.startswith("cosyvoice:") and (model_dir_or_id is None or model_dir_or_id in k)
         ]
         for key in keys:

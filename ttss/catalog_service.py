@@ -75,26 +75,32 @@ def get_all_engine_instances(models_dir: str) -> dict[str, Any]:
 
     def _load_edge_tts(path: str) -> Any:
         from .engines.edge_tts_engine import EdgeTTSEngine
+
         return EdgeTTSEngine(path)
 
     def _load_vieneu(path: str) -> Any:
         from .engines.vieneu_engine import VieNeuEngine
+
         return VieNeuEngine(path)
 
     def _load_kokoro(path: str) -> Any:
         from .engines.kokoro_engine import KokoroEngine
+
         return KokoroEngine(path)
 
     def _load_cosyvoice(path: str) -> Any:
         from .engines.cosyvoice_engine import CosyVoiceEngine
+
         return CosyVoiceEngine(path)
 
     def _load_seed_vc(path: str) -> Any:
         from .sts_engines.seed_vc_engine import SeedVCEngine
+
         return SeedVCEngine(path)
 
     def _load_cosyvoice_vc(path: str) -> Any:
         from .sts_engines.cosyvoice_vc_engine import CosyVoiceVCEngine
+
         return CosyVoiceVCEngine(path)
 
     loaders: dict[str, Callable[[str], Any]] = {
@@ -214,9 +220,7 @@ def build_engine_catalog(models_dir: str | None = None) -> dict[str, Any]:
     )
     edge_voices_by_lang = _group_edge_voices_by_language(edge_voices)
 
-    default_edge_voice = (
-        "vi-VN-NamMinhNeural" if "vi-VN-NamMinhNeural" in edge_voices else edge_voices[0]
-    )
+    default_edge_voice = "vi-VN-NamMinhNeural" if "vi-VN-NamMinhNeural" in edge_voices else edge_voices[0]
     default_vieneu_voice = next(
         (v for v in vieneu_voices if "Hải Đăng" in v),
         vieneu_voices[1] if len(vieneu_voices) > 1 else vieneu_voices[0],

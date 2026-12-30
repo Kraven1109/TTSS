@@ -4,7 +4,8 @@ TTSS Utilities - Common helper functions.
 
 import os
 import re
-from typing import Any
+from pathlib import Path
+from typing import Any, Literal, overload
 
 import torch
 
@@ -14,21 +15,23 @@ import torch
 # =============================================================================
 def get_paths() -> tuple[str, str, str, str, str, str, str, str]:
     """Get all TTSS-related paths.
-    
+
     Returns:
-        Tuple of (input_path, output_path, tts_models_path, 
-                  tts_reference_path, tts_voices_path, 
+        Tuple of (input_path, output_path, tts_models_path,
+                  tts_reference_path, tts_voices_path,
                   tts_orpheus_path, tts_csm_path, tts_qwen3_path)
     """
+    folder_paths: Any = None
     try:
-        import folder_paths
-        COMFYUI_AVAILABLE = True
+        import folder_paths as _fp
+
+        folder_paths = _fp
     except ImportError:
-        COMFYUI_AVAILABLE = False
+        folder_paths = None
 
     now_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    if COMFYUI_AVAILABLE:
+    if folder_paths is not None:
         input_path = folder_paths.get_input_directory()
         output_path = folder_paths.get_output_directory()
         tts_models_path = os.path.join(folder_paths.models_dir, "TTS")
@@ -44,7 +47,9 @@ def get_paths() -> tuple[str, str, str, str, str, str, str, str]:
                 models_root = os.path.dirname(env_models)
             else:
                 models_root = env_models
-        elif os.environ.get("COMFYUI_PATH") and os.path.exists(os.path.join(os.environ.get("COMFYUI_PATH", ""), "models")):
+        elif os.environ.get("COMFYUI_PATH") and os.path.exists(
+            os.path.join(os.environ.get("COMFYUI_PATH", ""), "models")
+        ):
             models_root = os.path.join(os.environ.get("COMFYUI_PATH", ""), "models")
         elif os.environ.get("COMFYUI_CUSTOM_NODES"):
             p_models = os.path.join(os.path.dirname(os.environ.get("COMFYUI_CUSTOM_NODES", "")), "models")
@@ -71,9 +76,16 @@ def get_paths() -> tuple[str, str, str, str, str, str, str, str]:
     for path in [output_path, tts_models_path]:
         os.makedirs(path, exist_ok=True)
 
-    return (input_path, output_path, tts_models_path,
-            tts_reference_path, tts_voices_path,
-            tts_unused_1, tts_unused_2, tts_unused_3)
+    return (
+        input_path,
+        output_path,
+        tts_models_path,
+        tts_reference_path,
+        tts_voices_path,
+        tts_unused_1,
+        tts_unused_2,
+        tts_unused_3,
+    )
 
 
 def discover_cosyvoice_models(tts_models_path: str | None = None) -> dict[str, str]:
@@ -102,8 +114,7 @@ def discover_cosyvoice_models(tts_models_path: str | None = None) -> dict[str, s
             for cfg in ("cosyvoice3.yaml", "cosyvoice2.yaml", "cosyvoice.yaml")
         )
         has_weights = any(
-            os.path.isfile(os.path.join(dir_path, w))
-            for w in ("llm.pt", "llm.rl.pt", "flow.pt", "model.safetensors")
+            os.path.isfile(os.path.join(dir_path, w)) for w in ("llm.pt", "llm.rl.pt", "flow.pt", "model.safetensors")
         )
         return has_yaml and has_weights
 
@@ -137,10 +148,10 @@ def discover_cosyvoice_models(tts_models_path: str | None = None) -> dict[str, s
 
 def get_engine_models_dir(engine_name: str) -> str:
     """Resolve and ensure target directory for a specific TTS/STS engine model inside ComfyUI models/TTS/.
-    
+
     Args:
         engine_name: Name of engine (e.g., 'CosyVoice', 'Seed-VC', 'FishSpeech', 'IndexTTS2').
-        
+
     Returns:
         Absolute path to the engine model directory.
     """
@@ -159,11 +170,11 @@ def sanitize_text(text: str, engine: str) -> str:
         return ""
 
     # Normalize whitespace
-    text = ' '.join(text.split())
+    text = " ".join(text.split())
 
     if engine == "edge-tts":
         text = strip_emotion_tags(text)
-        text = text.replace('"', '').replace("'", '').replace('\n', ' ')
+        text = text.replace('"', "").replace("'", "").replace("\n", " ")
         return text.strip()
 
     if engine == "kokoro":
@@ -174,14 +185,14 @@ def sanitize_text(text: str, engine: str) -> str:
 
 def strip_emotion_tags(text: str) -> str:
     """Remove Orpheus-style emotion tags like <laugh>, <sigh>, etc."""
-    cleaned = re.sub(r'<[a-zA-Z_]+>', '', text)
-    cleaned = re.sub(r'\s+', ' ', cleaned)
+    cleaned = re.sub(r"<[a-zA-Z_]+>", "", text)
+    cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()
 
 
 def smart_split_text(text: str, max_chars: int = 800) -> list[str]:
     """Smart text splitting with semantic awareness.
-    
+
     Features:
     - Semantic sentence boundary detection
     - Dialogue-aware splitting
@@ -193,8 +204,23 @@ def smart_split_text(text: str, max_chars: int = 800) -> list[str]:
     # Protect abbreviations
     protected_text = text
     abbreviations = [
-        "etc.", "i.e.", "e.g.", "vs.", "U.S.", "U.K.", "Dr.", "Mr.", "Mrs.",
-        "Ms.", "Prof.", "Sr.", "Jr.", "Ph.D.", "M.D.", "Inc.", "Ltd."
+        "etc.",
+        "i.e.",
+        "e.g.",
+        "vs.",
+        "U.S.",
+        "U.K.",
+        "Dr.",
+        "Mr.",
+        "Mrs.",
+        "Ms.",
+        "Prof.",
+        "Sr.",
+        "Jr.",
+        "Ph.D.",
+        "M.D.",
+        "Inc.",
+        "Ltd.",
     ]
     for abbr in abbreviations:
         protected_text = protected_text.replace(abbr, abbr.replace(".", "|"))
@@ -238,7 +264,7 @@ def smart_split_text(text: str, max_chars: int = 800) -> list[str]:
 def _split_long_sentence(sentence: str, max_chars: int) -> list[str]:
     """Split long sentences by clauses and phrases."""
     chunks = []
-    parts = re.split(r'([,;:])\s+', sentence)
+    parts = re.split(r"([,;:])\s+", sentence)
     current = ""
 
     for part in parts:
@@ -259,19 +285,16 @@ def _split_long_sentence(sentence: str, max_chars: int) -> list[str]:
 # Universal Audio Loading & Processing
 # =============================================================================
 def load_audio_waveform(
-    file_path: str,
-    target_sr: int | None = None,
-    mono: bool = True,
-    return_numpy: bool = False
+    file_path: str, target_sr: int | None = None, mono: bool = True, return_numpy: bool = False
 ) -> tuple[Any, int]:
     """Load audio file (.m4a, .wav, .mp3, .flac) directly into memory using PyAV or soundfile without temporary files.
-    
+
     Args:
         file_path: Absolute path to audio file.
         target_sr: Optional target sample rate to resample to.
         mono: If True, average channels to single mono channel.
         return_numpy: If True, return 1D or 2D numpy array instead of PyTorch Tensor.
-        
+
     Returns:
         Tuple of (waveform, sample_rate) where waveform is tensor of shape [channels, samples] or numpy array.
     """
@@ -336,12 +359,14 @@ def load_audio_waveform(
     if target_sr is not None and target_sr != orig_sr:
         try:
             import torchaudio.transforms as T
+
             resampler = T.Resample(orig_freq=orig_sr, new_freq=target_sr)
             waveform_tensor = resampler(waveform_tensor)
             orig_sr = target_sr
         except ImportError:
             try:
                 import librosa
+
                 w_np = librosa.resample(waveform_tensor.numpy(), orig_sr=orig_sr, target_sr=target_sr)
                 waveform_tensor = torch.from_numpy(w_np).float()
                 orig_sr = target_sr
@@ -389,6 +414,7 @@ def enhance_audio_waveform(
     # 1. Bandpass filtering via torchaudio functional
     try:
         import torchaudio.functional as F_ta
+
         if highpass_freq > 0:
             wf_2d = F_ta.highpass_biquad(wf_2d, sample_rate, cutoff_freq=float(highpass_freq))
             wf_2d = F_ta.highpass_biquad(wf_2d, sample_rate, cutoff_freq=float(highpass_freq))
@@ -404,6 +430,7 @@ def enhance_audio_waveform(
     if denoise_strength > 0.0:
         try:
             import noisereduce as nr
+
             w_np = nr.reduce_noise(
                 y=w_np,
                 sr=sample_rate,
@@ -424,8 +451,8 @@ def enhance_audio_waveform(
         win_size = max(1, int(sample_rate * 0.05))
         pad_size = win_size // 2
         kernel = np.ones(win_size) / win_size
-        sq_sig = np.pad(ch_data ** 2, (pad_size, max(0, win_size - 1 - pad_size)), mode="reflect")
-        env_rms = np.sqrt(np.convolve(sq_sig, kernel, mode="valid")[:len(ch_data)])
+        sq_sig = np.pad(ch_data**2, (pad_size, max(0, win_size - 1 - pad_size)), mode="reflect")
+        env_rms = np.sqrt(np.convolve(sq_sig, kernel, mode="valid")[: len(ch_data)])
         thresh = np.max(np.abs(ch_data)) * (10 ** (-42.0 / 20.0))
         gain = np.where(env_rms > thresh, 1.0, 0.125 + 0.875 * (env_rms / (thresh + 1e-8)))
         w_np[ch] = ch_data * gain
@@ -462,17 +489,18 @@ def resolve_engine_import(
     engine_key: str | None = None,
 ) -> bool:
     """Resolve and import an engine package, checking internal vendor directory, relative custom_nodes, and models directories without hardcoded paths.
-    
+
     Args:
         package_name: Name of module to import (e.g. 'cosyvoice.cli.cosyvoice').
         fallback_names: Optional list of folder basenames to search in parent custom_nodes or models/TTS.
         engine_key: Optional engine identifier to bind errors to.
-        
+
     Returns:
         True if import succeeded, False otherwise.
     """
     import os
     import sys
+
     now_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     vendor_dir = os.path.join(now_dir, "ttss", "vendor")
     if os.path.exists(vendor_dir) and vendor_dir not in sys.path:
@@ -496,6 +524,7 @@ def resolve_engine_import(
         # 1. Try ComfyUI native folder_paths runtime module if available
         try:
             import folder_paths
+
             for cn_dir in folder_paths.get_folder_paths("custom_nodes"):
                 if cn_dir not in candidate_parents:
                     candidate_parents.append(cn_dir)
@@ -539,11 +568,11 @@ def resolve_engine_import(
 # =============================================================================
 def resolve_audio_input(audio_input: Any, scratch_dir: str | None = None) -> str:
     """Resolve ComfyUI standard AUDIO dictionary or legacy AUDIOPATH string to a usable disk file path.
-    
+
     Args:
         audio_input: ComfyUI dictionary ('waveform', 'sample_rate') or file path string.
         scratch_dir: Optional custom scratch output folder.
-        
+
     Returns:
         Absolute path to WAV file on disk ready for engine evaluation.
     """
@@ -564,51 +593,147 @@ def resolve_audio_input(audio_input: Any, scratch_dir: str | None = None) -> str
             if audio_tensor.ndim == 3:
                 audio_tensor = audio_tensor.squeeze(0)
 
-        if not scratch_dir:
+        resolved_scratch: str = scratch_dir or ""
+        if not resolved_scratch:
             try:
-                import folder_paths
-                scratch_dir = folder_paths.get_temp_directory()
+                import folder_paths as _fp
+
+                resolved_scratch = str(_fp.get_temp_directory())
             except Exception:
                 now_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                scratch_dir = os.path.join(now_dir, "_scratch", "temp_audio")
-        os.makedirs(scratch_dir, exist_ok=True)
+                resolved_scratch = os.path.join(now_dir, "_scratch", "temp_audio")
+        os.makedirs(resolved_scratch, exist_ok=True)
 
         import uuid
+
         temp_filename = f"input_audio_{uuid.uuid4().hex[:8]}.wav"
-        temp_path = os.path.join(scratch_dir, temp_filename)
+        temp_path = os.path.join(resolved_scratch, temp_filename)
 
         try:
             import soundfile as sf
+
             out_arr = audio_tensor.numpy()
             if out_arr.ndim > 1:
                 out_arr = out_arr.T
             sf.write(temp_path, out_arr, sample_rate)
         except Exception:
             import torchaudio
+
             if audio_tensor.ndim == 1:
                 audio_tensor = audio_tensor.unsqueeze(0)
             torchaudio.save(temp_path, audio_tensor, sample_rate)
 
         return temp_path
 
-    raise ValueError(f"[TTSS] Unrecognized audio input format: {type(audio_input)}. Expected ComfyUI 'AUDIO' dictionary or file path.")
+    raise ValueError(
+        f"[TTSS] Unrecognized audio input format: {type(audio_input)}. Expected ComfyUI 'AUDIO' dictionary or file path."
+    )
 
 
-def validate_and_resolve_audio(audio_input: Any, param_name: str = "audio", required: bool = True, scratch_dir: str | None = None) -> str | None:
+def sanitize_output_audio_path(
+    output_dir: str,
+    filename: str = "output",
+    fmt: str = "wav",
+    add_timestamp: bool = True,
+    *,
+    timestamp: int | None = None,
+) -> tuple[str, str]:
+    """Build a traversal-safe audio output path strictly inside ``output_dir``.
+
+    Allows clean relative subdirectories (e.g. ``"el1/scene_01"``) while stripping
+    drive roots, leading slashes, ``..`` segments, and invalid filename characters.
+    Returns ``(absolute_path, relative_subfolder_posix)``.
+    """
+    import time as _time
+
+    base_dir = Path(output_dir).resolve()
+    ext = re.sub(r"[^a-z0-9]", "", (fmt or "wav").strip().lower()) or "wav"
+
+    raw_str = str(filename or "").replace("\\", "/").strip()
+    # Reject Windows drive prefixes like "C:/..." or "C:foo"
+    if re.match(r"^[A-Za-z]:", raw_str):
+        raw_str = raw_str[2:]
+
+    safe_parts: list[str] = []
+    for part in raw_str.split("/"):
+        cleaned = re.sub(r'[:*?"<>|\x00-\x1f]', "_", part.strip())
+        if not cleaned or cleaned in (".", ".."):
+            continue
+        safe_parts.append(cleaned)
+
+    if not safe_parts:
+        safe_parts = ["output"]
+
+    stem = safe_parts[-1]
+    known_exts = (".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus")
+    if stem.lower().endswith(known_exts) or stem.lower().endswith(f".{ext}"):
+        stem = os.path.splitext(stem)[0] or "output"
+
+    if add_timestamp:
+        ts = int(_time.time()) if timestamp is None else int(timestamp)
+        leaf = f"{stem}_{ts}.{ext}"
+    else:
+        leaf = f"{stem}.{ext}"
+
+    rel_parts = [*safe_parts[:-1], leaf]
+    candidate = (base_dir.joinpath(*rel_parts)).resolve()
+    if not candidate.is_relative_to(base_dir):
+        candidate = (base_dir / leaf).resolve()
+
+    rel_parent = candidate.parent.relative_to(base_dir).as_posix()
+    subfolder = "" if rel_parent == "." else rel_parent
+    return (str(candidate), subfolder)
+
+
+@overload
+def validate_and_resolve_audio(
+    audio_input: Any,
+    param_name: str = "audio",
+    required: Literal[True] = True,
+    scratch_dir: str | None = None,
+) -> str: ...
+
+
+@overload
+def validate_and_resolve_audio(
+    audio_input: Any,
+    param_name: str = "audio",
+    required: Literal[False] = ...,
+    scratch_dir: str | None = None,
+) -> str | None: ...
+
+
+@overload
+def validate_and_resolve_audio(
+    audio_input: Any,
+    param_name: str = "audio",
+    required: bool = True,
+    scratch_dir: str | None = None,
+) -> str | None: ...
+
+
+def validate_and_resolve_audio(
+    audio_input: Any,
+    param_name: str = "audio",
+    required: bool = True,
+    scratch_dir: str | None = None,
+) -> str | None:
     """Validate and resolve ComfyUI audio input with clear, user-friendly error messaging.
-    
+
     Args:
         audio_input: ComfyUI standard AUDIO dictionary, legacy AUDIOPATH string, or None.
         param_name: Name of the node input port for informative error display.
         required: Whether a missing input should trigger a clear ValueError.
         scratch_dir: Optional destination directory for saving RAM tensors.
-        
+
     Returns:
         Resolved absolute disk file path, or None if optional and unattached.
     """
     if audio_input is None or audio_input == "":
         if required:
-            raise ValueError(f"[TTSS] Missing required input on port '{param_name}'. Please connect a valid audio source (such as 'TTSS Load Audio' or standard ComfyUI 'Load Audio' node).")
+            raise ValueError(
+                f"[TTSS] Missing required input on port '{param_name}'. Please connect a valid audio source (such as 'TTSS Load Audio' or standard ComfyUI 'Load Audio' node)."
+            )
         return None
 
     try:
@@ -618,7 +743,9 @@ def validate_and_resolve_audio(audio_input: Any, param_name: str = "audio", requ
 
     if not resolved_path or not os.path.exists(resolved_path):
         if required:
-            raise FileNotFoundError(f"[TTSS] Audio file for port '{param_name}' could not be found at path: '{resolved_path}'. Please check that the upstream node successfully loaded or generated the audio.")
+            raise FileNotFoundError(
+                f"[TTSS] Audio file for port '{param_name}' could not be found at path: '{resolved_path}'. Please check that the upstream node successfully loaded or generated the audio."
+            )
         return None
 
     return resolved_path
@@ -626,10 +753,10 @@ def validate_and_resolve_audio(audio_input: Any, param_name: str = "audio", requ
 
 def create_comfy_audio_output(file_path: str) -> tuple[dict[str, Any], str]:
     """Create dual ComfyUI standard AUDIO dictionary and legacy path tuple from generated audio file.
-    
+
     Args:
         file_path: Absolute path to synthesized or cropped audio file.
-        
+
     Returns:
         Tuple of (audio_dict, file_path) where audio_dict conforms to ComfyUI AUDIO tensor standard.
     """
@@ -640,12 +767,5 @@ def create_comfy_audio_output(file_path: str) -> tuple[dict[str, Any], str]:
     elif waveform.ndim == 2:
         waveform = waveform.unsqueeze(0)
 
-    audio_dict = {
-        "waveform": waveform,
-        "sample_rate": sample_rate
-    }
+    audio_dict = {"waveform": waveform, "sample_rate": sample_rate}
     return (audio_dict, file_path)
-
-
-
-

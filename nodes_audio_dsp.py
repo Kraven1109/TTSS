@@ -3,27 +3,34 @@ TTSS Audio DSP & Utility Nodes.
 Provides reference audio loading, studio DSP normalization (-1.0 dBFS), mixing, preview, and saving.
 """
 
+import hashlib
 import os
 import time
-import hashlib
 from typing import Any, Dict, List, Optional, Tuple
 
-import folder_paths
+try:
+    import folder_paths  # type: ignore[import-not-found]
+except ImportError:
+    folder_paths: Any = None
 
 try:
+    from .ttss.audio_preprocess import apply_peak_headroom, preprocess_reference_waveform
     from .ttss.utils import (
         create_comfy_audio_output,
         enhance_audio_waveform,
         get_paths,
         load_audio_waveform,
+        sanitize_output_audio_path,
         validate_and_resolve_audio,
     )
 except ImportError:
+    from ttss.audio_preprocess import apply_peak_headroom, preprocess_reference_waveform
     from ttss.utils import (
         create_comfy_audio_output,
         enhance_audio_waveform,
         get_paths,
         load_audio_waveform,
+        sanitize_output_audio_path,
         validate_and_resolve_audio,
     )
 
@@ -32,7 +39,7 @@ class TTSSLoadAudio:
     """Load reference audio with optional time slicing and absolute path support."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         input_dir = folder_paths.get_input_directory()
         audio_files = ["(none)"]
         if os.path.exists(input_dir):
@@ -64,7 +71,7 @@ class TTSSLoadAudio:
         start_time_s: float = 0.0,
         end_time_s: float = 0.0,
         custom_path: str = "",
-    ) -> Tuple[Dict[str, Any], str]:
+    ) -> tuple[dict[str, Any], str]:
         """Load, optionally slice and enhance reference audio."""
         if custom_path and custom_path.strip():
             raw_path = custom_path.strip().strip('"').strip("'")
@@ -88,7 +95,14 @@ class TTSSLoadAudio:
                     waveform = waveform[..., start_idx:end_idx]
 
             if enhance_speech:
-                waveform = enhance_audio_waveform(waveform, sample_rate, target_dbfs=-1.0, denoise_strength=0.0)
+                waveform, decision = preprocess_reference_waveform(waveform, sample_rate, mode="auto")
+                prof = decision.profile
+                action = "dynaudnorm applied" if decision.should_normalize else "headroom-only"
+                print(
+                    f"[TTSS] Reference sample profile: p90={prof.p90_db:.1f} dBFS, "
+                    f"snr={prof.snr_db:.1f} dB, spread={prof.block_spread_db:.1f} dB "
+                    f"-> {decision.reason} ({action})"
+                )
 
             temp_dir = folder_paths.get_temp_directory()
             os.makedirs(temp_dir, exist_ok=True)
@@ -96,6 +110,7 @@ class TTSSLoadAudio:
             crop_path = os.path.join(temp_dir, f"proc_{start_time_s}_{end_time_s}_{base_name}.wav")
 
             import soundfile as sf
+
             out_arr = waveform.cpu().numpy()
             while out_arr.ndim > 2:
                 out_arr = out_arr.squeeze(0)
@@ -111,7 +126,7 @@ class TTSSLoadSRT:
     """Load and parse Subtitle (SRT) files for downstream TTS synthesis."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         input_dir = folder_paths.get_input_directory()
         srt_files = ["(none)"]
         if os.path.exists(input_dir):
@@ -133,7 +148,7 @@ class TTSSLoadSRT:
     FUNCTION = "load_srt"
     CATEGORY = "🔊 TTSS"
 
-    def load_srt(self, srt_file: str = "(none)", custom_path: str = "") -> Tuple[str]:
+    def load_srt(self, srt_file: str = "(none)", custom_path: str = "") -> tuple[str]:
         """Resolve absolute path to subtitle SRT file."""
         if custom_path and custom_path.strip():
             raw_path = custom_path.strip().strip('"').strip("'")
@@ -157,7 +172,7 @@ class TTSSEnhanceAudio:
     """
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "audio": ("AUDIO",),
@@ -180,7 +195,7 @@ class TTSSEnhanceAudio:
         denoise_strength: float = 0.0,
         highpass_cutoff_hz: float = 50.0,
         lowpass_cutoff_hz: float = 16000.0,
-    ) -> Tuple[Dict[str, Any], str]:
+    ) -> tuple[dict[str, Any], str]:
         """Perform studio DSP enhancement and normalization."""
         _, output_path, _, _, _, _, _, _ = get_paths()
         os.makedirs(output_path, exist_ok=True)
@@ -201,6 +216,7 @@ class TTSSEnhanceAudio:
         out_file = os.path.join(output_path, f"enhanced_{file_hash}.wav")
 
         import soundfile as sf
+
         out_arr = enhanced_wf.cpu().numpy()
         while out_arr.ndim > 2:
             out_arr = out_arr.squeeze(0)
@@ -215,7 +231,7 @@ class TTSSCombineAudio:
     """Concatenate and mix multiple audio streams with configurable gap."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "audio1": ("AUDIO",),
@@ -236,11 +252,11 @@ class TTSSCombineAudio:
     def combine_audio(
         self,
         audio1: Any,
-        audio2: Optional[Any] = None,
-        audio3: Optional[Any] = None,
-        audio4: Optional[Any] = None,
+        audio2: Any | None = None,
+        audio3: Any | None = None,
+        audio4: Any | None = None,
         gap_ms: int = 200,
-    ) -> Tuple[Dict[str, Any], str]:
+    ) -> tuple[dict[str, Any], str]:
         """Combine audio streams into a single waveform."""
         _, output_path, _, _, _, _, _, _ = get_paths()
         os.makedirs(output_path, exist_ok=True)
@@ -249,6 +265,7 @@ class TTSSCombineAudio:
         paths = [validate_and_resolve_audio(a, param_name="audio", required=True) for a in inputs]
 
         import torch
+
         waveforms = []
         target_sr = 22050
         for p in paths:
@@ -269,6 +286,7 @@ class TTSSCombineAudio:
         out_file = os.path.join(output_path, f"combined_{file_hash}.wav")
 
         import soundfile as sf
+
         sf.write(out_file, combined_wf.squeeze(0).cpu().numpy(), target_sr)
 
         return create_comfy_audio_output(out_file)
@@ -278,7 +296,7 @@ class TTSSPreviewAudio:
     """Preview audio in ComfyUI frontend waveform player."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "audio": ("AUDIO",),
@@ -291,7 +309,7 @@ class TTSSPreviewAudio:
     FUNCTION = "preview"
     CATEGORY = "🔊 TTSS"
 
-    def preview(self, audio: Any) -> Dict[str, Any]:
+    def preview(self, audio: Any) -> dict[str, Any]:
         """Pass through audio and emit UI preview event."""
         audio_path = validate_and_resolve_audio(audio, param_name="audio", required=True)
         filename = os.path.basename(audio_path)
@@ -312,11 +330,13 @@ class TTSSPreviewAudio:
         audio_obj, path = create_comfy_audio_output(audio_path)
         return {
             "ui": {
-                "audio": [{
-                    "filename": filename,
-                    "subfolder": subfolder,
-                    "type": file_type,
-                }]
+                "audio": [
+                    {
+                        "filename": filename,
+                        "subfolder": subfolder,
+                        "type": file_type,
+                    }
+                ]
             },
             "result": (audio_obj, path),
         }
@@ -326,7 +346,7 @@ class TTSSSaveAudio:
     """Save audio to disk natively with custom filename and format."""
 
     @classmethod
-    def INPUT_TYPES(cls) -> Dict[str, Any]:
+    def INPUT_TYPES(cls) -> dict[str, Any]:  # pragma: no mutate block
         return {
             "required": {
                 "audio": ("AUDIO",),
@@ -344,27 +364,47 @@ class TTSSSaveAudio:
     FUNCTION = "save_audio"
     CATEGORY = "🔊 TTSS"
 
-    def save_audio(self, audio: Any, filename: str = "output", format: str = "wav", add_timestamp: bool = True) -> Tuple[str]:
-        """Save audio to output directory."""
+    def save_audio(
+        self, audio: Any, filename: str = "output", format: str = "wav", add_timestamp: bool = True
+    ) -> dict[str, Any]:
+        """Save audio safely inside output directory and emit ComfyUI audio UI payload."""
         output_dir = folder_paths.get_output_directory()
         os.makedirs(output_dir, exist_ok=True)
 
         audio_path = validate_and_resolve_audio(audio, param_name="audio", required=True)
         waveform, sample_rate = load_audio_waveform(audio_path, mono=False, return_numpy=False)
 
-        if add_timestamp:
-            out_name = f"{filename}_{int(time.time())}.{format}"
-        else:
-            out_name = f"{filename}.{format}"
+        out_path, subfolder = sanitize_output_audio_path(
+            output_dir,
+            filename=filename,
+            fmt=format,
+            add_timestamp=add_timestamp,
+        )
+        out_parent = os.path.dirname(out_path)
+        if out_parent:
+            os.makedirs(out_parent, exist_ok=True)
 
-        out_path = os.path.join(output_dir, out_name)
         import soundfile as sf
+
         out_arr = waveform.cpu().numpy()
         while out_arr.ndim > 2:
             out_arr = out_arr.squeeze(0)
         if out_arr.ndim > 1 and out_arr.shape[0] < out_arr.shape[-1]:
             out_arr = out_arr.T
+        out_arr = apply_peak_headroom(out_arr, ceiling=0.944, threshold=0.98)
         sf.write(out_path, out_arr, sample_rate)
 
+        ui_filename = os.path.basename(out_path)
         print(f"[TTSS] Audio successfully saved to: {out_path}")
-        return (out_path,)
+        return {
+            "ui": {
+                "audio": [
+                    {
+                        "filename": ui_filename,
+                        "subfolder": subfolder,
+                        "type": "output",
+                    }
+                ]
+            },
+            "result": (out_path,),
+        }
