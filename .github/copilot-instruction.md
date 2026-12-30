@@ -12,8 +12,8 @@ Here is the concise, AI-optimized breakdown of your project:
 
 ### ComfyUI Root Folder (ComfyUI Portable)
 
-* **Windows:** `D:\Apps\ComfyUI_portable`
-* **Linux:** `/path/to/ComfyUI_portable`
+* **Windows:** `<ComfyUI_Root>` (e.g. `D:\Apps\ComfyUI_portable`)
+* **Linux:** `<ComfyUI_Root>` (e.g. `/path/to/ComfyUI_portable`)
 * **Node Location:** Source code is symlinked to `[ComfyUI_Root]/custom_nodes/ComfyUI-TTSS`.
 
 ### 🤖 AI Copilot Instructions
